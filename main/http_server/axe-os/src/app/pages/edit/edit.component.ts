@@ -799,6 +799,12 @@ export class EditComponent implements OnInit {
     return out;
   }
 
+  /** QUAD (2) shows pools 1-4; OCTO (3) shows all 8. */
+  public showPoolTab(i: number): boolean {
+    const mode = this.form?.get('poolMode')?.value;
+    return mode === 3 || (mode === 2 && i <= 3);
+  }
+
   public poolTabHeader(i: number) {
     const protoKey = i === 0 ? 'stratumProtocol'
                    : i === 1 ? 'fallbackStratumProtocol'

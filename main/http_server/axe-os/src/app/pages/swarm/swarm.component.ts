@@ -419,7 +419,7 @@ export class SwarmComponent implements OnInit, OnDestroy {
       const pools = axe?.stratum?.pools;
       if (Array.isArray(pools) && pools.length > max) max = pools.length;
     }
-    return Math.min(max, 4); // MAX_POOLS on the firmware side
+    return Math.min(max, 8); // MAX_POOLS on the firmware side
   }
 
   public poolIndexes(): number[] {
@@ -456,7 +456,8 @@ export class SwarmComponent implements OnInit, OnDestroy {
 
     // Quad-pool: jobs are distributed by per-pool weight (same logic as the
     // home dashboard / firmware smooth weighted round-robin).
-    if (stratum?.activePoolMode === 2 || stratum?.poolMode === 2) {
+    if (stratum?.activePoolMode === 2 || stratum?.activePoolMode === 3 ||
+        stratum?.poolMode === 2 || stratum?.poolMode === 3) {
       if (!usable[i]) return 0;
 
       let totalWeight = 0;

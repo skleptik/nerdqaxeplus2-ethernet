@@ -100,7 +100,8 @@ void StratumManager::task()
         ESP_LOGE("StratumManager", "Failed to add task to watchdog!");
     }
 
-    const char *modeName = m_poolmode == PoolMode::QUAD ? "Quad Pool"
+    const char *modeName = m_poolmode == PoolMode::OCTO ? "Octo Pool"
+                         : m_poolmode == PoolMode::QUAD ? "Quad Pool"
                          : m_poolmode == PoolMode::DUAL ? "Dual Pool" : "Failover";
     ESP_LOGI("StratumManager", "%s mode enabled", modeName);
 
@@ -119,7 +120,7 @@ void StratumManager::task()
                          (void *) m_pingTasks[i], 1, NULL);
     }
 
-    if (m_poolmode == PoolMode::DUAL || m_poolmode == PoolMode::QUAD) {
+    if (m_poolmode == PoolMode::DUAL || m_poolmode == PoolMode::QUAD || m_poolmode == PoolMode::OCTO) {
         for (int i = 0; i < numPools; i++) {
             connect(i);
         }

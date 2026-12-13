@@ -520,9 +520,11 @@ export class HomeComponent implements AfterViewChecked, OnInit, OnDestroy {
   public hasChipTemps: boolean = false;
   public isDualPool: boolean = false;
   public isQuadPool: boolean = false;
-  /** Tooltip holders for every pool the current mode can render (2 or 8). */
+  public isOctoPool: boolean = false;
+  /** Tooltip holders follow the actual pool count reported by the API. */
   public get poolTooltipIndexes(): number[] {
-    return this.isQuadPool ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1];
+    const n = this._info?.stratum?.pools?.length ?? 2;
+    return Array.from({ length: n }, (_, i) => i);
   }
   private historyMinTimestampMs: number | null = null;
   // History drain rendering (to avoid "laggy" incremental build)
@@ -849,6 +851,7 @@ export class HomeComponent implements AfterViewChecked, OnInit, OnDestroy {
 
         this.isDualPool = derived.isDualPool;
         this.isQuadPool = derived.isQuadPool;
+        this.isOctoPool = derived.isOctoPool;
         this.hasChipTemps = derived.hasChipTemps;
 
         return info;

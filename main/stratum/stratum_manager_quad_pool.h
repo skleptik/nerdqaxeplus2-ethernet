@@ -27,8 +27,11 @@ class StratumManagerQuadPool : public StratumManager {
     uint32_t m_poolDifficulty[MAX_POOLS] = {};
     double m_networkDifficulty[MAX_POOLS] = {};
 
+    // 4 for QUAD, 8 for OCTO; both use the same weighted manager.
+    int m_activePools = 4;
+
     virtual int getNumPools() const override {
-        return MAX_POOLS;
+        return m_activePools;
     }
 
     virtual void reconnectTimerCallback(int index);
@@ -62,13 +65,13 @@ class StratumManagerQuadPool : public StratumManager {
     }
 
     virtual int getPoolMode() override {
-        return 2;
+        return m_poolmode;
     }
 
     bool isPoolUsable(int pool) const;
 
   public:
-    StratumManagerQuadPool();
+    explicit StratumManagerQuadPool(PoolMode mode = PoolMode::QUAD);
 
     bool isQuadPool() const override { return true; }
 
@@ -95,7 +98,7 @@ class StratumManagerQuadPool : public StratumManager {
     // aggregated
     virtual uint64_t getSharesAccepted() override {
         uint64_t total = 0;
-        for (int i = 0; i < MAX_POOLS; i++) {
+        for (int i = 0; i < m_activePools; i++) {
             total += m_accepted[i];
         }
         return total;
@@ -103,7 +106,7 @@ class StratumManagerQuadPool : public StratumManager {
 
     virtual uint64_t getSharesRejected() override {
         uint64_t total = 0;
-        for (int i = 0; i < MAX_POOLS; i++) {
+        for (int i = 0; i < m_activePools; i++) {
             total += m_rejected[i];
         }
         return total;
@@ -132,7 +135,7 @@ class StratumManagerQuadPool : public StratumManager {
 
     virtual void resetSessionStats() override {
         PThreadGuard lock(m_mutex);
-        for (int i = 0; i < MAX_POOLS; i++) {
+        for (int i = 0; i < m_activePools; i++) {
             resetPoolSessionStats(i);
         }
         m_foundBlocks = 0;
@@ -140,7 +143,7 @@ class StratumManagerQuadPool : public StratumManager {
 
     virtual uint64_t getBestSessionDiff() override {
         uint64_t best = 0;
-        for (int i = 0; i < MAX_POOLS; i++) {
+        for (int i = 0; i < m_activePools; i++) {
             if (m_bestSessionDiff[i] > best) best = m_bestSessionDiff[i];
         }
         return best;
@@ -148,7 +151,7 @@ class StratumManagerQuadPool : public StratumManager {
 
     virtual int getPoolErrors() override {
         int errors = 0;
-        for (int i = 0; i < MAX_POOLS; i++) {
+        for (int i = 0; i < m_activePools; i++) {
             if (m_stratumTasks[i]) errors += m_stratumTasks[i]->m_poolErrors;
         }
         return errors;
@@ -161,7 +164,7 @@ class StratumManagerQuadPool : public StratumManager {
   private:
     void updateBestSessionDiffString() {
         uint64_t best = 0;
-        for (int i = 0; i < MAX_POOLS; i++) {
+        for (int i = 0; i < m_activePools; i++) {
             if (m_bestSessionDiff[i] > best) best = m_bestSessionDiff[i];
         }
         suffixString(best, m_bestSessionDiffString, DIFF_STRING_SIZE, 0);

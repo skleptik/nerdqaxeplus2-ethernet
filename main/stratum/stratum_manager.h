@@ -37,7 +37,8 @@ class StratumManager {
     {
         FAILOVER = 0,
         DUAL = 1,
-        QUAD = 2
+        QUAD = 2,   // 4 simultaneous pools, weighted
+        OCTO = 3    // 8 simultaneous pools, weighted
     };
 
   protected:
@@ -74,8 +75,8 @@ class StratumManager {
     const char *m_verifyBlockedReason[MAX_POOLS]{};
 
     // Number of pools the concrete mode actually uses. Failover/dual use 2,
-    // quad uses 4. The extra configs are still allocated so switching modes
-    // at runtime never leaves dangling slots.
+    // quad uses 4, octo uses 8. The extra configs are still allocated so
+    // switching modes at runtime never leaves dangling slots.
     virtual int getNumPools() const { return 2; }
 
     void processCoinbase(int pool, const mining_notify *notify);
@@ -259,6 +260,9 @@ class StratumManager {
     void clearVerifyBlocked(int pool) {
         m_verifyBlockedReason[pool & (MAX_POOLS - 1)] = nullptr;
     }
+
+    // Active pool count for UI/display code that works through the base class.
+    int getActivePoolCount() const { return getNumPools(); }
 
     virtual int getCompatPingPoolIndex() = 0;
 

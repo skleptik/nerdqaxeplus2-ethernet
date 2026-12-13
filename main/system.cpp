@@ -306,7 +306,8 @@ void System::task() {
         }
 
         // toggle between pool pages: 2 pages in failover/dual, 4 in quad mode
-        int numPoolPages = (STRATUM_MANAGER && STRATUM_MANAGER->isQuadPool()) ? StratumManager::MAX_POOLS : 2;
+        // Pool pages follow the active manager's pool count (2/4/8).
+        int numPoolPages = STRATUM_MANAGER ? STRATUM_MANAGER->getActivePoolCount() : 2;
         toggle = (toggle + 1) % numPoolPages;
 
         m_display->updateGlobalState(toggle);

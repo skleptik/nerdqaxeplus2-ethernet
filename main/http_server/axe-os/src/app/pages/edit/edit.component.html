@@ -68,6 +68,9 @@
                             <nb-option [value]="2">
                                 {{ 'SETTINGS.POOL_MODE_QUAD' | translate }}
                             </nb-option>
+                            <nb-option [value]="3">
+                                {{ 'SETTINGS.POOL_MODE_OCTO' | translate }}
+                            </nb-option>
                         </nb-select>
                     </div>
                 </div>
@@ -205,7 +208,7 @@
                                 <small *ngIf="form.controls['coinbaseVerifyMode'].value === 2">{{ 'SECURITY.COINBASE_VERIFY_EXTENDED_HINT' | translate }}</small>
                             </div>
                         </div>
-                        <div class="form-row" *ngIf="form.controls['poolMode'].value === 2">
+                        <div class="form-row" *ngIf="form.controls['poolMode'].value >= 2">
                             <label class="form-label">{{ 'SETTINGS.POOL_WEIGHT' | translate }}:</label>
                             <div class="form-control-wrapper">
                                 <input nbInput formControlName="stratumWeight" type="number" min="0" max="100" step="1" />
@@ -328,7 +331,7 @@
                                 <small *ngIf="form.controls['fallbackCoinbaseVerifyMode'].value === 2">{{ 'SECURITY.COINBASE_VERIFY_EXTENDED_HINT' | translate }}</small>
                             </div>
                         </div>
-                        <div class="form-row" *ngIf="form.controls['poolMode'].value === 2">
+                        <div class="form-row" *ngIf="form.controls['poolMode'].value >= 2">
                             <label class="form-label">{{ 'SETTINGS.POOL_WEIGHT' | translate }}:</label>
                             <div class="form-control-wrapper">
                                 <input nbInput formControlName="fallbackStratumWeight" type="number" min="0" max="100" step="1" />
@@ -339,7 +342,7 @@
                 </nb-tab>
 
                 <!-- Pool 3 (multi-pool mode only) -->
-                <nb-tab *ngIf="form.controls['poolMode'].value === 2" [tabTitle]="poolTabHeader(2)">
+                <nb-tab *ngIf="showPoolTab(2)" [tabTitle]="poolTabHeader(2)">
                     <nb-card-body>
                         <div class="form-row">
                             <label class="form-label">{{ 'SETTINGS.STRATUM_PROTOCOL' | translate }}:</label>
@@ -427,7 +430,7 @@
                                 <small *ngIf="form.controls['p2CoinbaseVerifyMode'].value === 2">{{ 'SECURITY.COINBASE_VERIFY_EXTENDED_HINT' | translate }}</small>
                             </div>
                         </div>
-                        <div class="form-row" *ngIf="form.controls['poolMode'].value === 2">
+                        <div class="form-row" *ngIf="form.controls['poolMode'].value >= 2">
                             <label class="form-label">{{ 'SETTINGS.POOL_WEIGHT' | translate }}:</label>
                             <div class="form-control-wrapper">
                                 <input nbInput formControlName="p2Weight" type="number" min="0" max="100" step="1" />
@@ -438,7 +441,7 @@
                 </nb-tab>
 
                 <!-- Pool 4 (multi-pool mode only) -->
-                <nb-tab *ngIf="form.controls['poolMode'].value === 2" [tabTitle]="poolTabHeader(3)">
+                <nb-tab *ngIf="showPoolTab(3)" [tabTitle]="poolTabHeader(3)">
                     <nb-card-body>
                         <div class="form-row">
                             <label class="form-label">{{ 'SETTINGS.STRATUM_PROTOCOL' | translate }}:</label>
@@ -526,7 +529,7 @@
                                 <small *ngIf="form.controls['p3CoinbaseVerifyMode'].value === 2">{{ 'SECURITY.COINBASE_VERIFY_EXTENDED_HINT' | translate }}</small>
                             </div>
                         </div>
-                        <div class="form-row" *ngIf="form.controls['poolMode'].value === 2">
+                        <div class="form-row" *ngIf="form.controls['poolMode'].value >= 2">
                             <label class="form-label">{{ 'SETTINGS.POOL_WEIGHT' | translate }}:</label>
                             <div class="form-control-wrapper">
                                 <input nbInput formControlName="p3Weight" type="number" min="0" max="100" step="1" />
@@ -537,7 +540,7 @@
                 </nb-tab>
 
                 <!-- Pool 5 (multi-pool mode only) -->
-                <nb-tab *ngIf="form.controls['poolMode'].value === 2" [tabTitle]="poolTabHeader(4)">
+                <nb-tab *ngIf="showPoolTab(4)" [tabTitle]="poolTabHeader(4)">
                     <nb-card-body>
                         <div class="form-row">
                             <label class="form-label">{{ 'SETTINGS.STRATUM_PROTOCOL' | translate }}:</label>
@@ -625,7 +628,7 @@
                                 <small *ngIf="form.controls['p4CoinbaseVerifyMode'].value === 2">{{ 'SECURITY.COINBASE_VERIFY_EXTENDED_HINT' | translate }}</small>
                             </div>
                         </div>
-                        <div class="form-row" *ngIf="form.controls['poolMode'].value === 2">
+                        <div class="form-row" *ngIf="form.controls['poolMode'].value >= 2">
                             <label class="form-label">{{ 'SETTINGS.POOL_WEIGHT' | translate }}:</label>
                             <div class="form-control-wrapper">
                                 <input nbInput formControlName="p4Weight" type="number" min="0" max="100" step="1" />
@@ -636,7 +639,7 @@
                 </nb-tab>
 
                 <!-- Pool 6 (multi-pool mode only) -->
-                <nb-tab *ngIf="form.controls['poolMode'].value === 2" [tabTitle]="poolTabHeader(5)">
+                <nb-tab *ngIf="showPoolTab(5)" [tabTitle]="poolTabHeader(5)">
                     <nb-card-body>
                         <div class="form-row">
                             <label class="form-label">{{ 'SETTINGS.STRATUM_PROTOCOL' | translate }}:</label>
@@ -724,7 +727,7 @@
                                 <small *ngIf="form.controls['p5CoinbaseVerifyMode'].value === 2">{{ 'SECURITY.COINBASE_VERIFY_EXTENDED_HINT' | translate }}</small>
                             </div>
                         </div>
-                        <div class="form-row" *ngIf="form.controls['poolMode'].value === 2">
+                        <div class="form-row" *ngIf="form.controls['poolMode'].value >= 2">
                             <label class="form-label">{{ 'SETTINGS.POOL_WEIGHT' | translate }}:</label>
                             <div class="form-control-wrapper">
                                 <input nbInput formControlName="p5Weight" type="number" min="0" max="100" step="1" />
@@ -735,7 +738,7 @@
                 </nb-tab>
 
                 <!-- Pool 7 (multi-pool mode only) -->
-                <nb-tab *ngIf="form.controls['poolMode'].value === 2" [tabTitle]="poolTabHeader(6)">
+                <nb-tab *ngIf="showPoolTab(6)" [tabTitle]="poolTabHeader(6)">
                     <nb-card-body>
                         <div class="form-row">
                             <label class="form-label">{{ 'SETTINGS.STRATUM_PROTOCOL' | translate }}:</label>
@@ -823,7 +826,7 @@
                                 <small *ngIf="form.controls['p6CoinbaseVerifyMode'].value === 2">{{ 'SECURITY.COINBASE_VERIFY_EXTENDED_HINT' | translate }}</small>
                             </div>
                         </div>
-                        <div class="form-row" *ngIf="form.controls['poolMode'].value === 2">
+                        <div class="form-row" *ngIf="form.controls['poolMode'].value >= 2">
                             <label class="form-label">{{ 'SETTINGS.POOL_WEIGHT' | translate }}:</label>
                             <div class="form-control-wrapper">
                                 <input nbInput formControlName="p6Weight" type="number" min="0" max="100" step="1" />
@@ -834,7 +837,7 @@
                 </nb-tab>
 
                 <!-- Pool 8 (multi-pool mode only) -->
-                <nb-tab *ngIf="form.controls['poolMode'].value === 2" [tabTitle]="poolTabHeader(7)">
+                <nb-tab *ngIf="showPoolTab(7)" [tabTitle]="poolTabHeader(7)">
                     <nb-card-body>
                         <div class="form-row">
                             <label class="form-label">{{ 'SETTINGS.STRATUM_PROTOCOL' | translate }}:</label>
@@ -922,7 +925,7 @@
                                 <small *ngIf="form.controls['p7CoinbaseVerifyMode'].value === 2">{{ 'SECURITY.COINBASE_VERIFY_EXTENDED_HINT' | translate }}</small>
                             </div>
                         </div>
-                        <div class="form-row" *ngIf="form.controls['poolMode'].value === 2">
+                        <div class="form-row" *ngIf="form.controls['poolMode'].value >= 2">
                             <label class="form-label">{{ 'SETTINGS.POOL_WEIGHT' | translate }}:</label>
                             <div class="form-control-wrapper">
                                 <input nbInput formControlName="p7Weight" type="number" min="0" max="100" step="1" />

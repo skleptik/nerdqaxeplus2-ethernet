@@ -16,8 +16,9 @@ static uint32_t s_poolDiffs[StratumManager::MAX_POOLS] = {
     0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu,
     0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu};
 
-StratumManagerQuadPool::StratumManagerQuadPool() : StratumManager(PoolMode::QUAD)
+StratumManagerQuadPool::StratumManagerQuadPool(PoolMode mode) : StratumManager(mode)
 {
+    m_activePools = (mode == PoolMode::OCTO) ? MAX_POOLS : 4;
     for (int i = 0; i < MAX_POOLS; i++) {
         m_weights[i] = Config::getPoolWeight(i);
     }
@@ -84,7 +85,7 @@ int StratumManagerQuadPool::getNextActivePool()
     // Smooth weighted round-robin: accumulate each pool's weight, pick the
     // highest accumulator, then subtract the total from the winner. This
     // produces an evenly interleaved distribution instead of bursts.
-    for (int i = 0; i < MAX_POOLS; i++) {
+    for (int i = 0; i < m_activePools; i++) {
         if (!isPoolUsable(i) || m_weights[i] <= 0) {
             m_currentWeight[i] = 0;
             continue;
@@ -100,7 +101,7 @@ int StratumManagerQuadPool::getNextActivePool()
 
     if (selected < 0) {
         // No pool has a positive weight: fall back to the first pool with work.
-        for (int i = 0; i < MAX_POOLS; i++) {
+        for (int i = 0; i < m_activePools; i++) {
             if (isPoolUsable(i)) {
                 m_lastPool = i;
                 return i;
@@ -166,7 +167,7 @@ uint32_t StratumManagerQuadPool::selectAsicDiff(int pool, uint32_t poolDiff)
     // (weight 0) or disconnected pool must not lower the ASIC difficulty,
     // otherwise the mining pools would submit shares below their target.
     uint32_t minDiff = 0xffffffffu;
-    for (int i = 0; i < MAX_POOLS; i++) {
+    for (int i = 0; i < m_activePools; i++) {
         if (i != pool && (!isPoolUsable(i) || m_weights[i] <= 0)) {
             continue;
         }
@@ -188,7 +189,7 @@ uint32_t StratumManagerQuadPool::selectAsicDiff(int pool, uint32_t poolDiff)
 
 bool StratumManagerQuadPool::acceptsNotifyFrom(int pool)
 {
-    return pool >= 0 && pool < MAX_POOLS;
+    return pool >= 0 && pool < m_activePools;
 }
 
 int StratumManagerQuadPool::getActivePoolWeight(int pool)
@@ -206,7 +207,7 @@ float StratumManagerQuadPool::getActivePoolHashrate(int pool)
     }
 
     int totalWeight = 0;
-    for (int i = 0; i < MAX_POOLS; i++) {
+    for (int i = 0; i < m_activePools; i++) {
         if (isPoolUsable(i) && m_weights[i] > 0) {
             totalWeight += m_weights[i];
         }
@@ -283,7 +284,9 @@ void StratumManagerQuadPool::getManagerInfoJson(JsonObject &obj, bool verbose)
 
     JsonArray arr = obj["pools"].to<JsonArray>();
 
-    for (int i = 0; i < MAX_POOLS; i++) {
+    // QUAD reports 4 pools, OCTO reports 8 — UI/Swarm derive their column
+    // count from this array.
+    for (int i = 0; i < m_activePools; i++) {
         JsonObject pool = arr.add<JsonObject>();
 
         const char *host = m_stratumConfig[i] ? m_stratumConfig[i]->getHost() : nullptr;
