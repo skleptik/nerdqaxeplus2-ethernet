@@ -467,6 +467,26 @@ void StratumManager::saveSettings(const JsonDocument &doc) {
         Config::setStratumProtocolAt(3, doc["stratumP3Protocol"].as<uint16_t>());
     }
 
+    // Pools 5..8 (multi-pool mode) — flat keys kept in sync with the v2 pools[] API
+    static const char *const kUrl[4]   = {"stratumP4URL", "stratumP5URL", "stratumP6URL", "stratumP7URL"};
+    static const char *const kUser[4]  = {"stratumP4User", "stratumP5User", "stratumP6User", "stratumP7User"};
+    static const char *const kPass[4]  = {"stratumP4Password", "stratumP5Password", "stratumP6Password", "stratumP7Password"};
+    static const char *const kPort[4]  = {"stratumP4Port", "stratumP5Port", "stratumP6Port", "stratumP7Port"};
+    static const char *const kEsub[4]  = {"stratumP4EnonceSubscribe", "stratumP5EnonceSubscribe",
+                                          "stratumP6EnonceSubscribe", "stratumP7EnonceSubscribe"};
+    static const char *const kTls[4]   = {"stratumP4TLS", "stratumP5TLS", "stratumP6TLS", "stratumP7TLS"};
+    static const char *const kProto[4] = {"stratumP4Protocol", "stratumP5Protocol", "stratumP6Protocol", "stratumP7Protocol"};
+    for (int i = 0; i < 4; i++) {
+        const int pool = i + 4;
+        if (doc[kUrl[i]].is<const char*>()) Config::setStratumURLAt(pool, doc[kUrl[i]].as<const char*>());
+        if (doc[kUser[i]].is<const char*>()) Config::setStratumUserAt(pool, doc[kUser[i]].as<const char*>());
+        if (doc[kPass[i]].is<const char*>()) Config::setStratumPassAt(pool, doc[kPass[i]].as<const char*>());
+        if (doc[kPort[i]].is<uint16_t>()) Config::setStratumPortAt(pool, doc[kPort[i]].as<uint16_t>());
+        if (doc[kEsub[i]].is<bool>()) Config::setStratumEnonceSubscribeAt(pool, doc[kEsub[i]].as<bool>());
+        if (doc[kTls[i]].is<bool>()) Config::setStratumTLSAt(pool, doc[kTls[i]].as<bool>());
+        if (doc[kProto[i]].is<uint16_t>()) Config::setStratumProtocolAt(pool, doc[kProto[i]].as<uint16_t>());
+    }
+
     // Per-pool weights for quad mode. doc is const, so JsonVariantConst only
     // supports the read-only JsonArrayConst conversion (ArduinoJson 7).
     if (doc["poolWeights"].is<JsonArrayConst>()) {

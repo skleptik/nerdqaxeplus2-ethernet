@@ -338,203 +338,108 @@
                     </nb-card-body>
                 </nb-tab>
 
-                <!-- Pool 3 (quad-pool mode only) -->
-                <nb-tab *ngIf="form.controls['poolMode'].value === 2" [tabTitle]="poolTabHeader(2)">
-                    <nb-card-body>
+                <!-- Pools 3..8 (multi-pool mode only) -->
+                @if (form.controls['poolMode'].value === 2) {
+                  @for (i of extraPoolIndexes; track i) {
+                    <nb-tab [tabTitle]="poolTabHeader(i)">
+                      <nb-card-body>
                         <div class="form-row">
                             <label class="form-label">{{ 'SETTINGS.STRATUM_PROTOCOL' | translate }}:</label>
                             <div class="form-control-wrapper">
-                                <nb-select formControlName="p2StratumProtocol">
+                                <nb-select [formControlName]="'p' + i + 'StratumProtocol'">
                                     <nb-option [value]="0">{{ 'SETTINGS.STRATUM_V1' | translate }}</nb-option>
                                     <nb-option [value]="1">{{ 'SETTINGS.STRATUM_V2' | translate }}</nb-option>
                                 </nb-select>
                             </div>
                         </div>
                         <div class="form-row">
-                            <label for="p2StratumURL" class="form-label">{{ 'SETTINGS.STRATUM_HOST' | translate }}:</label>
+                            <label [attr.for]="'p' + i + 'StratumURL'" class="form-label">{{ 'SETTINGS.STRATUM_HOST' | translate }}:</label>
                             <div class="form-control-wrapper">
-                                <input nbInput id="p2StratumURL" type="text" formControlName="p2StratumURL" /><br />
+                                <input nbInput [id]="'p' + i + 'StratumURL'" type="text" [formControlName]="'p' + i + 'StratumURL'" /><br />
                                 <small>{{ 'SETTINGS.STRATUM_HOST_HINT' | translate }}</small>
                             </div>
                         </div>
                         <div class="form-row">
-                            <label for="p2StratumPort" class="form-label">{{ 'SETTINGS.STRATUM_PORT' | translate }}:</label>
+                            <label [attr.for]="'p' + i + 'StratumPort'" class="form-label">{{ 'SETTINGS.STRATUM_PORT' | translate }}:</label>
                             <div class="form-control-wrapper">
-                                <input nbInput id="p2StratumPort" formControlName="p2StratumPort" type="number" />
+                                <input nbInput [id]="'p' + i + 'StratumPort'" [formControlName]="'p' + i + 'StratumPort'" type="number" />
                             </div>
                         </div>
                         <div class="form-row">
-                            <label for="p2StratumUser" class="form-label">{{ 'SETTINGS.STRATUM_USER' | translate }}:</label>
+                            <label [attr.for]="'p' + i + 'StratumUser'" class="form-label">{{ 'SETTINGS.STRATUM_USER' | translate }}:</label>
                             <div class="form-control-wrapper">
-                                <input nbInput id="p2StratumUser" formControlName="p2StratumUser" type="text" />
+                                <input nbInput [id]="'p' + i + 'StratumUser'" [formControlName]="'p' + i + 'StratumUser'" type="text" />
                             </div>
                         </div>
                         <div class="form-row">
-                            <label for="p2StratumPassword" class="form-label">{{ 'SETTINGS.STRATUM_PASSWORD' | translate }}:</label>
+                            <label [attr.for]="'p' + i + 'StratumPassword'" class="form-label">{{ 'SETTINGS.STRATUM_PASSWORD' | translate }}:</label>
                             <div class="input-with-icon">
-                                <input nbInput id="p2StratumPassword" formControlName="p2StratumPassword"
-                                    [type]="showP2StratumPassword ? 'text' : 'password'"
+                                <input nbInput [id]="'p' + i + 'StratumPassword'" [formControlName]="'p' + i + 'StratumPassword'"
+                                    [type]="extraPoolPasswordVisible[i] ? 'text' : 'password'"
                                     placeholder="Enter stratum password" />
-                                <button nbButton ghost (click)="toggleP2StratumPasswordVisibility()" type="button"
+                                <button nbButton ghost (click)="toggleExtraPoolPasswordVisibility(i)" type="button"
                                     class="icon-button">
-                                    <nb-icon [icon]="showP2StratumPassword ? 'eye-off-outline' : 'eye-outline'"
+                                    <nb-icon [icon]="extraPoolPasswordVisible[i] ? 'eye-off-outline' : 'eye-outline'"
                                         pack="eva"></nb-icon>
                                 </button>
                             </div>
                         </div>
-                        <ng-container *ngIf="form.controls['p2StratumProtocol'].value === 1">
+                        <ng-container *ngIf="form.controls['p' + i + 'StratumProtocol'].value === 1">
                             <div class="form-row">
-                                <label for="p2Sv2AuthorityPubkey" class="form-label">{{ 'SETTINGS.SV2_AUTHORITY_PUBKEY' | translate }}:</label>
+                                <label [attr.for]="'p' + i + 'Sv2AuthorityPubkey'" class="form-label">{{ 'SETTINGS.SV2_AUTHORITY_PUBKEY' | translate }}:</label>
                                 <div class="form-control-wrapper">
-                                    <input nbInput id="p2Sv2AuthorityPubkey" type="text" formControlName="p2Sv2AuthorityPubkey" /><br />
+                                    <input nbInput [id]="'p' + i + 'Sv2AuthorityPubkey'" type="text" [formControlName]="'p' + i + 'Sv2AuthorityPubkey'" /><br />
                                     <small>{{ 'SETTINGS.SV2_AUTHORITY_PUBKEY_HINT' | translate }}</small>
                                 </div>
                             </div>
                             <div class="form-row">
-                                <nb-checkbox formControlName="p2Sv2RequireAuth">{{ 'SETTINGS.SV2_REQUIRE_AUTH' | translate }}</nb-checkbox><br />
+                                <nb-checkbox [formControlName]="'p' + i + 'Sv2RequireAuth'">{{ 'SETTINGS.SV2_REQUIRE_AUTH' | translate }}</nb-checkbox><br />
                                 <small>{{ 'SETTINGS.SV2_REQUIRE_AUTH_HINT' | translate }}</small>
                             </div>
                         </ng-container>
-                        <div class="form-row" *ngIf="form.controls['p2StratumProtocol'].value === 0">
-                            <nb-checkbox formControlName="p2StratumTLS">{{ 'MINING.STRATUM_TLS' | translate}}</nb-checkbox>
+                        <div class="form-row" *ngIf="form.controls['p' + i + 'StratumProtocol'].value === 0">
+                            <nb-checkbox [formControlName]="'p' + i + 'StratumTLS'">{{ 'MINING.STRATUM_TLS' | translate}}</nb-checkbox>
                         </div>
-                        <div class="form-row" *ngIf="form.controls['p2StratumProtocol'].value === 0">
-                            <nb-checkbox formControlName="p2StratumEnonceSubscribe">{{ 'MINING.ENABLE_EXTRANONCE' | translate }}</nb-checkbox>
+                        <div class="form-row" *ngIf="form.controls['p' + i + 'StratumProtocol'].value === 0">
+                            <nb-checkbox [formControlName]="'p' + i + 'StratumEnonceSubscribe'">{{ 'MINING.ENABLE_EXTRANONCE' | translate }}</nb-checkbox>
                         </div>
                         <div class="form-row" style="align-items: flex-start;">
-                            <nb-checkbox [checked]="form.controls['p2CoinbaseVerifyMode'].value > 0"
-                                         (checkedChange)="toggleCoinbaseVerify($event, 'p2CoinbaseVerifyMode', 'lastP2CoinbaseVerifyMode')"
+                            <nb-checkbox [checked]="form.controls['p' + i + 'CoinbaseVerifyMode'].value > 0"
+                                         (checkedChange)="toggleExtraCoinbaseVerify($event, i)"
                                          style="margin-top: 6px;">
                                 {{ 'SECURITY.COINBASE_VERIFY_TITLE' | translate }}
                             </nb-checkbox>
-                            <div *ngIf="form.controls['p2CoinbaseVerifyMode'].value > 0"
+                            <div *ngIf="form.controls['p' + i + 'CoinbaseVerifyMode'].value > 0"
                                  style="flex: 1; min-width: 0; margin-left: 8px; display: flex; flex-direction: column; gap: 6px;">
                                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                    <nb-select formControlName="p2CoinbaseVerifyMode" style="min-width: unset;">
+                                    <nb-select [formControlName]="'p' + i + 'CoinbaseVerifyMode'" style="min-width: unset;">
                                         <nb-option [value]="1">{{ 'SECURITY.COINBASE_VERIFY_BASIC' | translate }}</nb-option>
                                         <nb-option [value]="2">{{ 'SECURITY.COINBASE_VERIFY_EXTENDED' | translate }}</nb-option>
                                     </nb-select>
-                                    <div *ngIf="form.controls['p2CoinbaseVerifyMode'].value === 2" style="display: flex; align-items: center; gap: 4px;">
-                                        <input nbInput formControlName="p2CoinbaseMaxFee" type="number" min="0" max="100" step="0.1" style="width: 55px;" />
+                                    <div *ngIf="form.controls['p' + i + 'CoinbaseVerifyMode'].value === 2" style="display: flex; align-items: center; gap: 4px;">
+                                        <input nbInput [formControlName]="'p' + i + 'CoinbaseMaxFee'" type="number" min="0" max="100" step="0.1" style="width: 55px;" />
                                         <span>%</span>
                                     </div>
                                     <span class="hint-tooltip" style="margin-left: 16px;">
-                                        <nb-checkbox formControlName="p2CoinbaseVerifyForce">{{ 'SECURITY.COINBASE_VERIFY_FORCE' | translate }}</nb-checkbox>
+                                        <nb-checkbox [formControlName]="'p' + i + 'CoinbaseVerifyForce'">{{ 'SECURITY.COINBASE_VERIFY_FORCE' | translate }}</nb-checkbox>
                                         <span class="hint-tooltip__text">{{ 'SECURITY.COINBASE_VERIFY_FORCE_TOOLTIP' | translate }}</span>
                                     </span>
                                 </div>
-                                <small *ngIf="form.controls['p2CoinbaseVerifyMode'].value === 1">{{ 'SECURITY.COINBASE_VERIFY_BASIC_HINT' | translate }}</small>
-                                <small *ngIf="form.controls['p2CoinbaseVerifyMode'].value === 2">{{ 'SECURITY.COINBASE_VERIFY_EXTENDED_HINT' | translate }}</small>
+                                <small *ngIf="form.controls['p' + i + 'CoinbaseVerifyMode'].value === 1">{{ 'SECURITY.COINBASE_VERIFY_BASIC_HINT' | translate }}</small>
+                                <small *ngIf="form.controls['p' + i + 'CoinbaseVerifyMode'].value === 2">{{ 'SECURITY.COINBASE_VERIFY_EXTENDED_HINT' | translate }}</small>
                             </div>
                         </div>
-                        <div class="form-row" *ngIf="form.controls['poolMode'].value === 2">
+                        <div class="form-row">
                             <label class="form-label">{{ 'SETTINGS.POOL_WEIGHT' | translate }}:</label>
                             <div class="form-control-wrapper">
-                                <input nbInput formControlName="p2Weight" type="number" min="0" max="100" step="1" />
+                                <input nbInput [formControlName]="'p' + i + 'Weight'" type="number" min="0" max="100" step="1" />
                                 <small class="text-hint">{{ 'SETTINGS.POOL_WEIGHT_HINT' | translate }}</small>
                             </div>
                         </div>
-                    </nb-card-body>
-                </nb-tab>
-
-                <!-- Pool 4 (quad-pool mode only) -->
-                <nb-tab *ngIf="form.controls['poolMode'].value === 2" [tabTitle]="poolTabHeader(3)">
-                    <nb-card-body>
-                        <div class="form-row">
-                            <label class="form-label">{{ 'SETTINGS.STRATUM_PROTOCOL' | translate }}:</label>
-                            <div class="form-control-wrapper">
-                                <nb-select formControlName="p3StratumProtocol">
-                                    <nb-option [value]="0">{{ 'SETTINGS.STRATUM_V1' | translate }}</nb-option>
-                                    <nb-option [value]="1">{{ 'SETTINGS.STRATUM_V2' | translate }}</nb-option>
-                                </nb-select>
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <label for="p3StratumURL" class="form-label">{{ 'SETTINGS.STRATUM_HOST' | translate }}:</label>
-                            <div class="form-control-wrapper">
-                                <input nbInput id="p3StratumURL" type="text" formControlName="p3StratumURL" /><br />
-                                <small>{{ 'SETTINGS.STRATUM_HOST_HINT' | translate }}</small>
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <label for="p3StratumPort" class="form-label">{{ 'SETTINGS.STRATUM_PORT' | translate }}:</label>
-                            <div class="form-control-wrapper">
-                                <input nbInput id="p3StratumPort" formControlName="p3StratumPort" type="number" />
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <label for="p3StratumUser" class="form-label">{{ 'SETTINGS.STRATUM_USER' | translate }}:</label>
-                            <div class="form-control-wrapper">
-                                <input nbInput id="p3StratumUser" formControlName="p3StratumUser" type="text" />
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <label for="p3StratumPassword" class="form-label">{{ 'SETTINGS.STRATUM_PASSWORD' | translate }}:</label>
-                            <div class="input-with-icon">
-                                <input nbInput id="p3StratumPassword" formControlName="p3StratumPassword"
-                                    [type]="showP3StratumPassword ? 'text' : 'password'"
-                                    placeholder="Enter stratum password" />
-                                <button nbButton ghost (click)="toggleP3StratumPasswordVisibility()" type="button"
-                                    class="icon-button">
-                                    <nb-icon [icon]="showP3StratumPassword ? 'eye-off-outline' : 'eye-outline'"
-                                        pack="eva"></nb-icon>
-                                </button>
-                            </div>
-                        </div>
-                        <ng-container *ngIf="form.controls['p3StratumProtocol'].value === 1">
-                            <div class="form-row">
-                                <label for="p3Sv2AuthorityPubkey" class="form-label">{{ 'SETTINGS.SV2_AUTHORITY_PUBKEY' | translate }}:</label>
-                                <div class="form-control-wrapper">
-                                    <input nbInput id="p3Sv2AuthorityPubkey" type="text" formControlName="p3Sv2AuthorityPubkey" /><br />
-                                    <small>{{ 'SETTINGS.SV2_AUTHORITY_PUBKEY_HINT' | translate }}</small>
-                                </div>
-                            </div>
-                            <div class="form-row">
-                                <nb-checkbox formControlName="p3Sv2RequireAuth">{{ 'SETTINGS.SV2_REQUIRE_AUTH' | translate }}</nb-checkbox><br />
-                                <small>{{ 'SETTINGS.SV2_REQUIRE_AUTH_HINT' | translate }}</small>
-                            </div>
-                        </ng-container>
-                        <div class="form-row" *ngIf="form.controls['p3StratumProtocol'].value === 0">
-                            <nb-checkbox formControlName="p3StratumTLS">{{ 'MINING.STRATUM_TLS' | translate}}</nb-checkbox>
-                        </div>
-                        <div class="form-row" *ngIf="form.controls['p3StratumProtocol'].value === 0">
-                            <nb-checkbox formControlName="p3StratumEnonceSubscribe">{{ 'MINING.ENABLE_EXTRANONCE' | translate }}</nb-checkbox>
-                        </div>
-                        <div class="form-row" style="align-items: flex-start;">
-                            <nb-checkbox [checked]="form.controls['p3CoinbaseVerifyMode'].value > 0"
-                                         (checkedChange)="toggleCoinbaseVerify($event, 'p3CoinbaseVerifyMode', 'lastP3CoinbaseVerifyMode')"
-                                         style="margin-top: 6px;">
-                                {{ 'SECURITY.COINBASE_VERIFY_TITLE' | translate }}
-                            </nb-checkbox>
-                            <div *ngIf="form.controls['p3CoinbaseVerifyMode'].value > 0"
-                                 style="flex: 1; min-width: 0; margin-left: 8px; display: flex; flex-direction: column; gap: 6px;">
-                                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                    <nb-select formControlName="p3CoinbaseVerifyMode" style="min-width: unset;">
-                                        <nb-option [value]="1">{{ 'SECURITY.COINBASE_VERIFY_BASIC' | translate }}</nb-option>
-                                        <nb-option [value]="2">{{ 'SECURITY.COINBASE_VERIFY_EXTENDED' | translate }}</nb-option>
-                                    </nb-select>
-                                    <div *ngIf="form.controls['p3CoinbaseVerifyMode'].value === 2" style="display: flex; align-items: center; gap: 4px;">
-                                        <input nbInput formControlName="p3CoinbaseMaxFee" type="number" min="0" max="100" step="0.1" style="width: 55px;" />
-                                        <span>%</span>
-                                    </div>
-                                    <span class="hint-tooltip" style="margin-left: 16px;">
-                                        <nb-checkbox formControlName="p3CoinbaseVerifyForce">{{ 'SECURITY.COINBASE_VERIFY_FORCE' | translate }}</nb-checkbox>
-                                        <span class="hint-tooltip__text">{{ 'SECURITY.COINBASE_VERIFY_FORCE_TOOLTIP' | translate }}</span>
-                                    </span>
-                                </div>
-                                <small *ngIf="form.controls['p3CoinbaseVerifyMode'].value === 1">{{ 'SECURITY.COINBASE_VERIFY_BASIC_HINT' | translate }}</small>
-                                <small *ngIf="form.controls['p3CoinbaseVerifyMode'].value === 2">{{ 'SECURITY.COINBASE_VERIFY_EXTENDED_HINT' | translate }}</small>
-                            </div>
-                        </div>
-                        <div class="form-row" *ngIf="form.controls['poolMode'].value === 2">
-                            <label class="form-label">{{ 'SETTINGS.POOL_WEIGHT' | translate }}:</label>
-                            <div class="form-control-wrapper">
-                                <input nbInput formControlName="p3Weight" type="number" min="0" max="100" step="1" />
-                                <small class="text-hint">{{ 'SETTINGS.POOL_WEIGHT_HINT' | translate }}</small>
-                            </div>
-                        </div>
-                    </nb-card-body>
-                </nb-tab>
+                      </nb-card-body>
+                    </nb-tab>
+                  }
+                }
             </nb-tabset>
         </nb-card>
         <nb-card id="cfg-asic">

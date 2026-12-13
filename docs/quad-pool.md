@@ -1,75 +1,76 @@
-# Quad Pool (4 пула)
+# Multi-Pool (8 пулов)
 
-Режим `Quad Pool` (`poolMode = 2`) добавлен рядом с `Failover` (0) и `Dual Pool` (1).
-Четыре пула подключены одновременно, задания распределяются по весам пулов
-(smooth weighted round-robin). Вес `0` = пул подключён, но работу не получает;
-если все веса нулевые, вся работа уходит первому живому пулу.
+Режим `poolMode = 2` (в UI «Multi Pool (8)») добавлен рядом с
+`Failover` (0) и `Dual Pool` (1). Восемь пулов подключены одновременно,
+задания распределяются по весам пулов (smooth weighted round-robin).
+Вес `0` = пул подключён, но работу не получает; если все веса нулевые,
+вся работа уходит первому живому пулу.
 
-Статистика, сложность, ping и проверка coinbase ведутся отдельно для каждого из
-4 пулов. Settings, главный дашборд и страница **Swarm** показывают 4 пула и их
-доли хешрейта (в Swarm число столбцов 1/2/4 зависит от `stratum.pools`).
+**`MAX_POOLS = 8`** в `main/stratum/stratum_manager.h`. Константа обязана
+оставаться степенью двойки: 12 аксессоров в `StratumManager` используют
+маскирование `pool & (MAX_POOLS - 1)`.
 
-## Определение модели платы
+Статистика, сложность, ping и проверка coinbase ведутся отдельно для каждого
+пула. Settings, главный дашборд и страница **Swarm** показывают все 8 пулов.
 
-Прошивка привязана к ASIC — для каждой модели свой `BOARD`:
+## Архитектура
 
-| Модель | ASIC | BOARD | Файл OTA |
-|---|---|---|---|
-| NerdQAxe+ | 4 × BM1368 | `NERDQAXEPLUS` | `esp-miner-NerdQAxe+.bin` |
-| NerdQAxe++ | 4 × BM1370 | `NERDQAXEPLUS2` | `esp-miner-NerdQAxe++.bin` |
-
-Узнать наверняка, не вскрывая корпус:
-
-```bash
-curl -s http://<IP>/api/v2/settings | grep -E 'deviceModel|asicModel'
-curl -s http://<IP>/api/system/info | grep -E 'deviceModel|asicCount|hashRate'
-```
-
-Дополнительно: главная страница веб-панели, mDNS TXT
-(`dns-sd -L NerdQAxe _http._tcp local` → `asic=BM1370 family=NerdQAxe++`),
-маркировка чипов, каталоги `nerdqaxe+/` и `nerdqaxe++/` в repos `qaxe`.
-`www.bin` одинаков для всех плат.
+- `main/nvs_config.h` — таблицы `POOL_*_KEY[8]` с NVS-ключами для слотов 0..7
+  (0 = primary, 1 = fallback, 2..7 = `stratum_p2_*` … `stratum_p7_*`,
+  `sv2p2_*` … `sv2p7_*`, `cb_p2_*` … `cb_p7_*`, `pool_w0` … `pool_w7`).
+  Все ключи ≤15 символов (лимит NVS). Индексированные аксессоры
+  (`getStratumURLAt`, `setPoolWeight`, `getCoinbaseVerifyMode`, …) работают
+  с этими таблицами через `normPool()`; невалидный индекс → primary.
+- `StratumManagerQuadPool` — 8 задач stratum + 8 ping-задач, массивы и циклы
+  до `MAX_POOLS`, `getNumPools() = MAX_POOLS`.
+- `create_jobs_task.cpp/.h`, `create_jobs_sv2.cpp` — слоты `miningInfo`
+  и SV2-holders на `MAX_POOLS`.
+- `handler_v2_settings.cpp` / `handler_v2_dashboard.cpp` — GET/PATCH и
+  обогащение данными по `MAX_POOLS` пулам.
+- Веб-панель: вкладки пулов 3..8 генерируются `@for` по `extraPoolIndexes`
+  (`edit.component.html`/`.ts`), тултипы и Swarm тоже динамические.
+- `CONFIG_LWIP_MAX_SOCKETS=32` и `CONFIG_LWIP_MAX_ACTIVE_TCP=32` в
+  `sdkconfig.defaults`: 8 пулов + HTTP/mDNS/SNTP/Discord/Influx/WS.
 
 ## Включение
 
-1. Settings → **Pool Mode → Quad Pool**.
-2. Заполнить вкладки пулов 1–4 и вес каждого (по умолчанию `25/25/25/25`).
-3. Сохранить и **перезагрузить** — менеджер пулов создаётся при старте.
+1. Settings → **Pool Mode → Multi Pool (8)**.
+2. Заполнить вкладки пулов 1–8 и вес каждого (по умолчанию `25` у всех —
+   это 12.5% на пул, веса относительные).
+3. Сохранить и **перезагрузить** — менеджер пулов и тип задач (V1/SV2)
+   создаются при старте. Смена `protocol` без ребута не меняет тип уже
+   созданной задачи: V1-задача будет стучаться в SV2-порт и получать
+   `Connection reset by peer`.
 
-## Прошивка через штатный веб-интерфейс
+## Прошивка
 
-Блок ручной загрузки прошивки скрыт: он появляется только при включённом
-«Danger Zone» (`localStorage['support-level'] >= 1`).
+Таблица разделов не меняется, поэтому достаточно OTA по сети
+(USB не требуется):
 
-1. Открыть `http://<IP>/#/pages/settings`.
-2. В заголовке карточки **Mining Settings** справа есть еле заметный значок ⚠
-   (подсказка `Danger Zone`). Один клик включает `Advanced` на 24 часа.
-   Альтернатива — в консоли браузера:
-   ```js
-   localStorage.setItem('support-level', '1');
-   localStorage.setItem('support-level-expiry', String(Date.now() + 86400000));
-   location.reload();
-   ```
-3. Появится карточка **Legacy Update**:
-   - **Manual Firmware Upload** → `esp-miner-<Модель>.bin` → `Flash`,
-   - после перезагрузки **Manual WWW Upload** → `www.bin` → `Flash`.
+```bash
+curl -X POST --data-binary @esp-miner-NerdQAxe++.bin http://<IP>/api/system/OTA
+# после ребута:
+curl -X POST --data-binary @www.bin http://<IP>/api/system/OTAWWW
+curl -X POST http://<IP>/api/system/restart
+```
 
-Имена файлов проверяются панелью буквально; порядок «сначала firmware, потом www»
-обязателен, иначе новая панель будет обращаться к старому API.
+Либо штатный веб-интерфейс: Danger Zone → Manual Firmware Upload /
+Manual WWW Upload.
 
-Блок `Release & Update / Install from GitHub` обращается к апстриму
-`shufps/ESP-Miner-NerdQAxePlus`, поэтому релизы этого форка в нём не видны —
-используйте ручную загрузку или `POST /api/system/OTA` и `/api/system/OTAWWW`.
+## Откат
 
-Готовые бинарники и полная инструкция: https://github.com/skleptik/ESP-Miner-NerdQAxePlus/releases
+`POST /api/system/OTA` пишет приложение в соседний OTA-раздел, не затирая
+текущую прошивку; `www.bin` перезаписывается на месте, поэтому его надо
+сохранять. Готовый эталон 4-пульной версии — нетронутый релиз
+https://github.com/skleptik/ESP-Miner-NerdQAxePlus/releases/tag/v1.1.2-quad
+и каталог `rollback/` в снимке настроек. Перед откатом верните `poolMode`
+в значение, совместимое с числом пулов старой прошивки (4).
 
 ## Сборка
 
 ```bash
-BOARD=NERDQAXEPLUS  idf.py set-target esp32s3   # или NERDQAXEPLUS2
-BOARD=NERDQAXEPLUS  idf.py build               # внутри esp-idf-builder:5.3.6
+export BOARD=NERDQAXEPLUS2   # или NERDQAXEPLUS
+./docker/idf.sh set-target esp32s3
+./docker/idf.sh build
 cd main/http_server/axe-os && npm ci && npm run build
 ```
-
-Для смены платы достаточно пересобрать приложение с другим `BOARD`;
-`www.bin` пересобирать не нужно.

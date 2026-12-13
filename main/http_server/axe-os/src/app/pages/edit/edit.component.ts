@@ -48,19 +48,39 @@ export class EditComponent implements OnInit {
   public lastP2CoinbaseVerifyMode: number = 1;
   public lastP3CoinbaseVerifyMode: number = 1;
 
+  // Pool slots 2..7 (pools 3..8 in the UI) are generated dynamically.
+  public readonly extraPoolIndexes: number[] = [2, 3, 4, 5, 6, 7];
+  public lastExtraCoinbaseVerifyMode: Record<number, number> = {};
+  public extraPoolPasswordVisible: Record<number, boolean> = {};
+
   // WiFi scan
   public apActive = false;
   public wifiScanning = false;
   public wifiScanResults: { ssid: string; rssi: number; authmode: number }[] = [];
 
-  toggleCoinbaseVerify(enabled: boolean, controlName: string, lastRef: 'lastCoinbaseVerifyMode' | 'lastFallbackCoinbaseVerifyMode' | 'lastP2CoinbaseVerifyMode' | 'lastP3CoinbaseVerifyMode') {
+  toggleCoinbaseVerify(enabled: boolean, controlName: string, lastRef: string) {
     const ctrl = this.form.controls[controlName];
+    const last = (this as any)[lastRef] ?? 1;
     if (enabled) {
-      ctrl.setValue(this[lastRef]);
+      ctrl.setValue(last);
     } else {
-      this[lastRef] = ctrl.value;
+      (this as any)[lastRef] = ctrl.value;
       ctrl.setValue(0);
     }
+  }
+
+  toggleExtraCoinbaseVerify(enabled: boolean, i: number) {
+    const ctrl = this.form.controls[`p${i}CoinbaseVerifyMode`];
+    if (enabled) {
+      ctrl.setValue(this.lastExtraCoinbaseVerifyMode[i] ?? 1);
+    } else {
+      this.lastExtraCoinbaseVerifyMode[i] = ctrl.value ?? 1;
+      ctrl.setValue(0);
+    }
+  }
+
+  toggleExtraPoolPasswordVisibility(i: number) {
+    this.extraPoolPasswordVisible[i] = !this.extraPoolPasswordVisible[i];
   }
   public fanLabels: string[] = ['Fan 1', 'Fan 2'];
 
@@ -89,8 +109,7 @@ export class EditComponent implements OnInit {
     'poolMode',
     'stratumProtocol',
     'fallbackStratumProtocol',
-    'p2StratumProtocol',
-    'p3StratumProtocol',
+    ...this.extraPoolIndexes.map(i => `p${i}StratumProtocol`),
   ]);
 
   @Input() uri = '';
@@ -274,60 +293,10 @@ export class EditComponent implements OnInit {
             Validators.max(100),
           ]],
 
-          // --- Pool 3 / 4 (quad-pool mode) ---
-          p2StratumURL: [info.pools[2]?.url ?? '', [
-            Validators.pattern(/^(?!.*stratum\+tcp:\/\/).*$/),
-            Validators.pattern(/^[^:]*$/),
-          ]],
-          p2StratumPort: [info.pools[2]?.port ?? 0, [
-            Validators.pattern(/^[^:]*$/),
-            Validators.min(0),
-            Validators.max(65353)
-          ]],
-          p2StratumUser: [info.pools[2]?.user ?? ''],
-          p2StratumPassword: ['*****'],
-          p2StratumEnonceSubscribe: [info.pools[2]?.enonceSubscribe == 1],
-          p2StratumTLS: [info.pools[2]?.tls == 1],
-          p2StratumProtocol: [info.pools[2]?.protocol ?? 0],
-          p2Sv2AuthorityPubkey: [info.pools[2]?.sv2AuthorityPubkey ?? ''],
-          p2Sv2ChannelType: [info.pools[2]?.sv2ChannelType ?? 0],
-          p2Sv2RequireAuth: [info.pools[2]?.sv2RequireAuth ?? false],
-          p2CoinbaseVerifyMode: [info.pools[2]?.coinbaseVerifyMode ?? 0],
-          p2CoinbaseMaxFee: [info.pools[2]?.coinbaseMaxFee ?? 3],
-          p2CoinbaseVerifyForce: [info.pools[2]?.coinbaseVerifyForce ?? false],
-          p2Weight: [info.pools[2]?.weight ?? 25, [
-            Validators.required,
-            Validators.min(0),
-            Validators.max(100),
-          ]],
+          // --- Pools 3..8 (multi-pool mode), generated to avoid duplication ---
+          ...this.extraPoolControls(info),
 
-          p3StratumURL: [info.pools[3]?.url ?? '', [
-            Validators.pattern(/^(?!.*stratum\+tcp:\/\/).*$/),
-            Validators.pattern(/^[^:]*$/),
-          ]],
-          p3StratumPort: [info.pools[3]?.port ?? 0, [
-            Validators.pattern(/^[^:]*$/),
-            Validators.min(0),
-            Validators.max(65353)
-          ]],
-          p3StratumUser: [info.pools[3]?.user ?? ''],
-          p3StratumPassword: ['*****'],
-          p3StratumEnonceSubscribe: [info.pools[3]?.enonceSubscribe == 1],
-          p3StratumTLS: [info.pools[3]?.tls == 1],
-          p3StratumProtocol: [info.pools[3]?.protocol ?? 0],
-          p3Sv2AuthorityPubkey: [info.pools[3]?.sv2AuthorityPubkey ?? ''],
-          p3Sv2ChannelType: [info.pools[3]?.sv2ChannelType ?? 0],
-          p3Sv2RequireAuth: [info.pools[3]?.sv2RequireAuth ?? false],
-          p3CoinbaseVerifyMode: [info.pools[3]?.coinbaseVerifyMode ?? 0],
-          p3CoinbaseMaxFee: [info.pools[3]?.coinbaseMaxFee ?? 3],
-          p3CoinbaseVerifyForce: [info.pools[3]?.coinbaseVerifyForce ?? false],
-          p3Weight: [info.pools[3]?.weight ?? 25, [
-            Validators.required,
-            Validators.min(0),
-            Validators.max(100),
-          ]],
-
-          poolMode: [info.poolMode ?? 0, [Validators.required]],                   // 0 = Failover, 1 = Dual
+          poolMode: [info.poolMode ?? 0, [Validators.required]],                   // 0 = Failover, 1 = Dual, 2 = Multi
           poolBalance: [info.poolBalance ?? 50, [                                   // Anteil PRIMARY in %
             Validators.required,
             Validators.min(0),
@@ -513,39 +482,25 @@ export class EditComponent implements OnInit {
     };
     if (f.fallbackStratumPassword !== '*****') pool1.password = f.fallbackStratumPassword;
 
-    const pool2: any = {
-      url: f.p2StratumURL,
-      port: f.p2StratumPort,
-      user: f.p2StratumUser,
-      enonceSubscribe: !!f.p2StratumEnonceSubscribe,
-      tls: !!f.p2StratumTLS,
-      protocol: f.p2StratumProtocol,
-      sv2AuthorityPubkey: f.p2Sv2AuthorityPubkey,
-      sv2ChannelType: f.p2Sv2ChannelType,
-      sv2RequireAuth: !!f.p2Sv2RequireAuth,
-      coinbaseVerifyMode: f.p2CoinbaseVerifyMode,
-      coinbaseMaxFee: f.p2CoinbaseMaxFee,
-      coinbaseVerifyForce: !!f.p2CoinbaseVerifyForce,
-      weight: f.p2Weight,
-    };
-    if (f.p2StratumPassword !== '*****') pool2.password = f.p2StratumPassword;
-
-    const pool3: any = {
-      url: f.p3StratumURL,
-      port: f.p3StratumPort,
-      user: f.p3StratumUser,
-      enonceSubscribe: !!f.p3StratumEnonceSubscribe,
-      tls: !!f.p3StratumTLS,
-      protocol: f.p3StratumProtocol,
-      sv2AuthorityPubkey: f.p3Sv2AuthorityPubkey,
-      sv2ChannelType: f.p3Sv2ChannelType,
-      sv2RequireAuth: !!f.p3Sv2RequireAuth,
-      coinbaseVerifyMode: f.p3CoinbaseVerifyMode,
-      coinbaseMaxFee: f.p3CoinbaseMaxFee,
-      coinbaseVerifyForce: !!f.p3CoinbaseVerifyForce,
-      weight: f.p3Weight,
-    };
-    if (f.p3StratumPassword !== '*****') pool3.password = f.p3StratumPassword;
+    const extraPools: any[] = this.extraPoolIndexes.map(i => {
+      const p: any = {
+        url: f[`p${i}StratumURL`],
+        port: f[`p${i}StratumPort`],
+        user: f[`p${i}StratumUser`],
+        enonceSubscribe: !!f[`p${i}StratumEnonceSubscribe`],
+        tls: !!f[`p${i}StratumTLS`],
+        protocol: f[`p${i}StratumProtocol`],
+        sv2AuthorityPubkey: f[`p${i}Sv2AuthorityPubkey`],
+        sv2ChannelType: f[`p${i}Sv2ChannelType`],
+        sv2RequireAuth: !!f[`p${i}Sv2RequireAuth`],
+        coinbaseVerifyMode: f[`p${i}CoinbaseVerifyMode`],
+        coinbaseMaxFee: f[`p${i}CoinbaseMaxFee`],
+        coinbaseVerifyForce: !!f[`p${i}CoinbaseVerifyForce`],
+        weight: f[`p${i}Weight`],
+      };
+      if (f[`p${i}StratumPassword`] !== '*****') p.password = f[`p${i}StratumPassword`];
+      return p;
+    });
 
     // Build fans[] array
     const fans: any[] = [
@@ -580,7 +535,7 @@ export class EditComponent implements OnInit {
       poolMode: f.poolMode,
       poolBalance: f.poolBalance,
       stratumKeep: f.stratumKeep ? 1 : 0,
-      pools: [pool0, pool1, pool2, pool3],
+      pools: [pool0, pool1, ...extraPools],
       // Fans
       fans,
       invertFanPolarity: !!f.invertFanPolarity,
@@ -809,9 +764,46 @@ export class EditComponent implements OnInit {
       });
   }
 
+  /** Form controls for pool slots 2..7, using the same schema as the original p2/p3 tabs. */
+  private extraPoolControls(info: any): Record<string, any> {
+    const out: Record<string, any> = {};
+    for (const i of this.extraPoolIndexes) {
+      const p = info.pools?.[i];
+      out[`p${i}StratumURL`] = [p?.url ?? '', [
+        Validators.pattern(/^(?!.*stratum\+tcp:\/\/).*$/),
+        Validators.pattern(/^[^:]*$/),
+      ]];
+      out[`p${i}StratumPort`] = [p?.port ?? 0, [
+        Validators.pattern(/^[^:]*$/),
+        Validators.min(0),
+        Validators.max(65353)
+      ]];
+      out[`p${i}StratumUser`] = [p?.user ?? ''];
+      out[`p${i}StratumPassword`] = ['*****'];
+      out[`p${i}StratumEnonceSubscribe`] = [p?.enonceSubscribe == 1];
+      out[`p${i}StratumTLS`] = [p?.tls == 1];
+      out[`p${i}StratumProtocol`] = [p?.protocol ?? 0];
+      out[`p${i}Sv2AuthorityPubkey`] = [p?.sv2AuthorityPubkey ?? ''];
+      out[`p${i}Sv2ChannelType`] = [p?.sv2ChannelType ?? 0];
+      out[`p${i}Sv2RequireAuth`] = [p?.sv2RequireAuth ?? false];
+      out[`p${i}CoinbaseVerifyMode`] = [p?.coinbaseVerifyMode ?? 0];
+      out[`p${i}CoinbaseMaxFee`] = [p?.coinbaseMaxFee ?? 3];
+      out[`p${i}CoinbaseVerifyForce`] = [p?.coinbaseVerifyForce ?? false];
+      out[`p${i}Weight`] = [p?.weight ?? 25, [
+        Validators.required,
+        Validators.min(0),
+        Validators.max(100),
+      ]];
+      this.lastExtraCoinbaseVerifyMode[i] = 1;
+    }
+    return out;
+  }
+
   public poolTabHeader(i: number) {
-    const protoKeys = ['stratumProtocol', 'fallbackStratumProtocol', 'p2StratumProtocol', 'p3StratumProtocol'];
-    const proto = this.form?.get(protoKeys[i] ?? protoKeys[0])?.value;
+    const protoKey = i === 0 ? 'stratumProtocol'
+                   : i === 1 ? 'fallbackStratumProtocol'
+                   : `p${i}StratumProtocol`;
+    const proto = this.form?.get(protoKey)?.value;
     const protoLabel = proto === 1 ? ' (SV2)' : ' (SV1)';
 
     if (this.form?.get("poolMode")?.value == 0 && i <= 1) {

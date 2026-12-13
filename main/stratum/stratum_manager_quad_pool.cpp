@@ -13,6 +13,7 @@
 // disconnect callbacks can drop stale values of pools that are no longer
 // receiving work.
 static uint32_t s_poolDiffs[StratumManager::MAX_POOLS] = {
+    0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu,
     0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu};
 
 StratumManagerQuadPool::StratumManagerQuadPool() : StratumManager(PoolMode::QUAD)

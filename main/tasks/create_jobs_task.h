@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 #include "stratum/stratum_api.h"
+#include "stratum/stratum_manager.h"
 #include "mining.h"
 
 /**
@@ -27,8 +28,8 @@ class MiningInfoBase {
 };
 
 // Global mining info instances - one per pool slot, protocol-polymorphic
-// Slots 0/1 serve failover and dual-pool modes, slots 2/3 are used by quad-pool.
-extern MiningInfoBase* miningInfo[4];
+// Slots 0/1 serve failover and dual-pool modes, slots 2..MAX_POOLS-1 the rest.
+extern MiningInfoBase* miningInfo[StratumManager::MAX_POOLS];
 
 // Mutex for protecting miningInfo access
 extern pthread_mutex_t current_stratum_job_mutex;

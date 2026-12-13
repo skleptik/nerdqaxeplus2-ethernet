@@ -16,7 +16,7 @@ class StratumManagerQuadPool : public StratumManager {
     friend StratumTaskBase; ///< Allows StratumTaskBase to access private members
 
   protected:
-    int m_weights[MAX_POOLS] = {25, 25, 25, 25};
+    int m_weights[MAX_POOLS] = {25, 25, 25, 25, 25, 25, 25, 25};
     int32_t m_currentWeight[MAX_POOLS] = {};
     int m_lastPool = 0;
 

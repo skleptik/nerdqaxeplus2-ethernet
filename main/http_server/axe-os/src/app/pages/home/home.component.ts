@@ -520,6 +520,10 @@ export class HomeComponent implements AfterViewChecked, OnInit, OnDestroy {
   public hasChipTemps: boolean = false;
   public isDualPool: boolean = false;
   public isQuadPool: boolean = false;
+  /** Tooltip holders for every pool the current mode can render (2 or 8). */
+  public get poolTooltipIndexes(): number[] {
+    return this.isQuadPool ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1];
+  }
   private historyMinTimestampMs: number | null = null;
   // History drain rendering (to avoid "laggy" incremental build)
   private historyDrainRenderThrottleMs: number = HOME_CFG.historyDrain.renderThrottleMs;

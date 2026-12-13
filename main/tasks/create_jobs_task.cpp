@@ -208,8 +208,10 @@ class MiningInfoV1 : public MiningInfoBase {
 };
 
 // Global mining info instances - one per pool slot
-static MiningInfoV1 s_miningInfoV1[4] = {MiningInfoV1{}, MiningInfoV1{}, MiningInfoV1{}, MiningInfoV1{}};
-MiningInfoBase* miningInfo[4] = {&s_miningInfoV1[0], &s_miningInfoV1[1], &s_miningInfoV1[2], &s_miningInfoV1[3]};
+static MiningInfoV1 s_miningInfoV1[StratumManager::MAX_POOLS] = {};
+MiningInfoBase* miningInfo[StratumManager::MAX_POOLS] = {
+    &s_miningInfoV1[0], &s_miningInfoV1[1], &s_miningInfoV1[2], &s_miningInfoV1[3],
+    &s_miningInfoV1[4], &s_miningInfoV1[5], &s_miningInfoV1[6], &s_miningInfoV1[7]};
 
 #define min(a, b) ((a < b) ? (a) : (b))
 #define max(a, b) ((a > b) ? (a) : (b))
@@ -309,7 +311,7 @@ void create_jobs_task(void *pvParameters)
         return;
     }
 
-    uint32_t last_ntime[4]{0};
+    uint32_t last_ntime[StratumManager::MAX_POOLS]{0};
     uint64_t last_submit_time = 0;
     uint32_t extranonce_2 = 0;
 

@@ -24,7 +24,8 @@ class StratumManager {
     friend StratumTaskV2;
     friend PingTask;
   public:
-    static constexpr int MAX_POOLS = 4;
+    // Must stay a power of two: several accessors use pool & (MAX_POOLS - 1).
+    static constexpr int MAX_POOLS = 8;
 
     enum Selected
     {

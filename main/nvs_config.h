@@ -20,7 +20,8 @@
 #define NVS_CONFIG_STRATUM_FALLBACK_PASS "fbstratumpass"
 #define NVS_CONFIG_STRATUM_FALLBACK_ENONCE_SUB "fbstratumesub"
 #define NVS_CONFIG_STRATUM_FALLBACK_TLS "fbstratumtls"
-// Third and fourth pool (quad-pool mode). NVS keys are limited to 15 chars.
+// Extra pools 3..8 (multi-pool mode). NVS keys are limited to 15 chars, so
+// single-digit pool indexes are used here (p2..p7 for pool slots 2..7).
 #define NVS_CONFIG_STRATUM_P2_URL "stratum_p2_url"
 #define NVS_CONFIG_STRATUM_P2_PORT "stratum_p2_port"
 #define NVS_CONFIG_STRATUM_P2_USER "stratum_p2_user"
@@ -33,6 +34,30 @@
 #define NVS_CONFIG_STRATUM_P3_PASS "stratum_p3_pass"
 #define NVS_CONFIG_STRATUM_P3_ENONCE_SUB "stratum_p3_esub"
 #define NVS_CONFIG_STRATUM_P3_TLS "stratum_p3_tls"
+#define NVS_CONFIG_STRATUM_P4_URL "stratum_p4_url"
+#define NVS_CONFIG_STRATUM_P4_PORT "stratum_p4_port"
+#define NVS_CONFIG_STRATUM_P4_USER "stratum_p4_user"
+#define NVS_CONFIG_STRATUM_P4_PASS "stratum_p4_pass"
+#define NVS_CONFIG_STRATUM_P4_ENONCE_SUB "stratum_p4_esub"
+#define NVS_CONFIG_STRATUM_P4_TLS "stratum_p4_tls"
+#define NVS_CONFIG_STRATUM_P5_URL "stratum_p5_url"
+#define NVS_CONFIG_STRATUM_P5_PORT "stratum_p5_port"
+#define NVS_CONFIG_STRATUM_P5_USER "stratum_p5_user"
+#define NVS_CONFIG_STRATUM_P5_PASS "stratum_p5_pass"
+#define NVS_CONFIG_STRATUM_P5_ENONCE_SUB "stratum_p5_esub"
+#define NVS_CONFIG_STRATUM_P5_TLS "stratum_p5_tls"
+#define NVS_CONFIG_STRATUM_P6_URL "stratum_p6_url"
+#define NVS_CONFIG_STRATUM_P6_PORT "stratum_p6_port"
+#define NVS_CONFIG_STRATUM_P6_USER "stratum_p6_user"
+#define NVS_CONFIG_STRATUM_P6_PASS "stratum_p6_pass"
+#define NVS_CONFIG_STRATUM_P6_ENONCE_SUB "stratum_p6_esub"
+#define NVS_CONFIG_STRATUM_P6_TLS "stratum_p6_tls"
+#define NVS_CONFIG_STRATUM_P7_URL "stratum_p7_url"
+#define NVS_CONFIG_STRATUM_P7_PORT "stratum_p7_port"
+#define NVS_CONFIG_STRATUM_P7_USER "stratum_p7_user"
+#define NVS_CONFIG_STRATUM_P7_PASS "stratum_p7_pass"
+#define NVS_CONFIG_STRATUM_P7_ENONCE_SUB "stratum_p7_esub"
+#define NVS_CONFIG_STRATUM_P7_TLS "stratum_p7_tls"
 #define NVS_CONFIG_STRATUM_DIFFICULTY "stratumdiff"
 #define NVS_CONFIG_STRATUM_KEEPALIVE "stratum_keep"
 
@@ -110,6 +135,18 @@
 #define NVS_CONFIG_P3_COINBASE_VERIFY_MODE "cb_p3_vfy_mode"
 #define NVS_CONFIG_P3_COINBASE_MAX_FEE     "cb_p3_max_fee"
 #define NVS_CONFIG_P3_COINBASE_VERIFY_FORCE "cb_p3_vfy_frc"
+#define NVS_CONFIG_P4_COINBASE_VERIFY_MODE "cb_p4_vfy_mode"
+#define NVS_CONFIG_P4_COINBASE_MAX_FEE     "cb_p4_max_fee"
+#define NVS_CONFIG_P4_COINBASE_VERIFY_FORCE "cb_p4_vfy_frc"
+#define NVS_CONFIG_P5_COINBASE_VERIFY_MODE "cb_p5_vfy_mode"
+#define NVS_CONFIG_P5_COINBASE_MAX_FEE     "cb_p5_max_fee"
+#define NVS_CONFIG_P5_COINBASE_VERIFY_FORCE "cb_p5_vfy_frc"
+#define NVS_CONFIG_P6_COINBASE_VERIFY_MODE "cb_p6_vfy_mode"
+#define NVS_CONFIG_P6_COINBASE_MAX_FEE     "cb_p6_max_fee"
+#define NVS_CONFIG_P6_COINBASE_VERIFY_FORCE "cb_p6_vfy_frc"
+#define NVS_CONFIG_P7_COINBASE_VERIFY_MODE "cb_p7_vfy_mode"
+#define NVS_CONFIG_P7_COINBASE_MAX_FEE     "cb_p7_max_fee"
+#define NVS_CONFIG_P7_COINBASE_VERIFY_FORCE "cb_p7_vfy_frc"
 
 // OTP
 #define NVS_CONFIG_OTP_SECRET "otp_secret"
@@ -121,11 +158,15 @@
 
 #define NVS_CONFIG_POOL_MODE_BALANCE "pool_balance"
 #define NVS_CONFIG_POOL_MODE "pool_mode"
-// Per-pool weights for quad-pool mode (relative, normalized at runtime)
+// Per-pool weights for multi-pool mode (relative, normalized at runtime)
 #define NVS_CONFIG_POOL_WEIGHT0 "pool_w0"
 #define NVS_CONFIG_POOL_WEIGHT1 "pool_w1"
 #define NVS_CONFIG_POOL_WEIGHT2 "pool_w2"
 #define NVS_CONFIG_POOL_WEIGHT3 "pool_w3"
+#define NVS_CONFIG_POOL_WEIGHT4 "pool_w4"
+#define NVS_CONFIG_POOL_WEIGHT5 "pool_w5"
+#define NVS_CONFIG_POOL_WEIGHT6 "pool_w6"
+#define NVS_CONFIG_POOL_WEIGHT7 "pool_w7"
 
 // Stratum V2
 #define NVS_CONFIG_STRATUM_PROTOCOL "sv2_proto"
@@ -144,6 +185,22 @@
 #define NVS_CONFIG_P3_SV2_AUTHORITY_PUBKEY "sv2p3_auth_pk"
 #define NVS_CONFIG_P3_SV2_CHANNEL_TYPE "sv2p3_chtype"
 #define NVS_CONFIG_P3_SV2_REQUIRE_AUTH "sv2p3_reqauth"
+#define NVS_CONFIG_P4_STRATUM_PROTOCOL "sv2p4_proto"
+#define NVS_CONFIG_P4_SV2_AUTHORITY_PUBKEY "sv2p4_auth_pk"
+#define NVS_CONFIG_P4_SV2_CHANNEL_TYPE "sv2p4_chtype"
+#define NVS_CONFIG_P4_SV2_REQUIRE_AUTH "sv2p4_reqauth"
+#define NVS_CONFIG_P5_STRATUM_PROTOCOL "sv2p5_proto"
+#define NVS_CONFIG_P5_SV2_AUTHORITY_PUBKEY "sv2p5_auth_pk"
+#define NVS_CONFIG_P5_SV2_CHANNEL_TYPE "sv2p5_chtype"
+#define NVS_CONFIG_P5_SV2_REQUIRE_AUTH "sv2p5_reqauth"
+#define NVS_CONFIG_P6_STRATUM_PROTOCOL "sv2p6_proto"
+#define NVS_CONFIG_P6_SV2_AUTHORITY_PUBKEY "sv2p6_auth_pk"
+#define NVS_CONFIG_P6_SV2_CHANNEL_TYPE "sv2p6_chtype"
+#define NVS_CONFIG_P6_SV2_REQUIRE_AUTH "sv2p6_reqauth"
+#define NVS_CONFIG_P7_STRATUM_PROTOCOL "sv2p7_proto"
+#define NVS_CONFIG_P7_SV2_AUTHORITY_PUBKEY "sv2p7_auth_pk"
+#define NVS_CONFIG_P7_SV2_CHANNEL_TYPE "sv2p7_chtype"
+#define NVS_CONFIG_P7_SV2_REQUIRE_AUTH "sv2p7_reqauth"
 
 #if defined(CONFIG_FAN_MODE_MANUAL)
 #define CONFIG_AUTO_FAN_SPEED_VALUE 0
@@ -416,242 +473,166 @@ namespace Config {
     inline void setOTPEnabled(bool value) { cfgSetU16(NVS_CONFIG_OTP_ENABLED, value ? 1 : 0); }
     inline bool isOTPEnabled() { return cfgGetU16(NVS_CONFIG_OTP_ENABLED, 0) != 0; }
 
-    // ---- Indexed pool accessors (0 = primary, 1 = fallback, 2/3 = quad pools) ----
-    // The legacy primary/fallback settings keep their own NVS keys; pools 2 and 3
-    // use the dedicated stratum_p2_*/stratum_p3_* keys. Invalid indexes fall back
-    // to the primary pool so callers can never walk off the arrays.
+    // ---- Per-pool NVS keys (0 = primary, 1 = fallback, 2..7 = extra pools) ----
+    // MAX_POOLS is 8 on the firmware side. Invalid indexes fall back to the
+    // primary pool so callers can never walk off the arrays.
+    inline constexpr int POOL_KEYS_COUNT = 8;
+
+    inline int normPool(int pool) { return (pool >= 0 && pool < POOL_KEYS_COUNT) ? pool : 0; }
+
+    inline constexpr const char *const POOL_URL_KEY[POOL_KEYS_COUNT] = {
+        NVS_CONFIG_STRATUM_URL, NVS_CONFIG_STRATUM_FALLBACK_URL,
+        NVS_CONFIG_STRATUM_P2_URL, NVS_CONFIG_STRATUM_P3_URL,
+        NVS_CONFIG_STRATUM_P4_URL, NVS_CONFIG_STRATUM_P5_URL,
+        NVS_CONFIG_STRATUM_P6_URL, NVS_CONFIG_STRATUM_P7_URL};
+    inline constexpr const char *const POOL_USER_KEY[POOL_KEYS_COUNT] = {
+        NVS_CONFIG_STRATUM_USER, NVS_CONFIG_STRATUM_FALLBACK_USER,
+        NVS_CONFIG_STRATUM_P2_USER, NVS_CONFIG_STRATUM_P3_USER,
+        NVS_CONFIG_STRATUM_P4_USER, NVS_CONFIG_STRATUM_P5_USER,
+        NVS_CONFIG_STRATUM_P6_USER, NVS_CONFIG_STRATUM_P7_USER};
+    inline constexpr const char *const POOL_PASS_KEY[POOL_KEYS_COUNT] = {
+        NVS_CONFIG_STRATUM_PASS, NVS_CONFIG_STRATUM_FALLBACK_PASS,
+        NVS_CONFIG_STRATUM_P2_PASS, NVS_CONFIG_STRATUM_P3_PASS,
+        NVS_CONFIG_STRATUM_P4_PASS, NVS_CONFIG_STRATUM_P5_PASS,
+        NVS_CONFIG_STRATUM_P6_PASS, NVS_CONFIG_STRATUM_P7_PASS};
+    inline constexpr const char *const POOL_PORT_KEY[POOL_KEYS_COUNT] = {
+        NVS_CONFIG_STRATUM_PORT, NVS_CONFIG_STRATUM_FALLBACK_PORT,
+        NVS_CONFIG_STRATUM_P2_PORT, NVS_CONFIG_STRATUM_P3_PORT,
+        NVS_CONFIG_STRATUM_P4_PORT, NVS_CONFIG_STRATUM_P5_PORT,
+        NVS_CONFIG_STRATUM_P6_PORT, NVS_CONFIG_STRATUM_P7_PORT};
+    inline constexpr const char *const POOL_ENONCE_KEY[POOL_KEYS_COUNT] = {
+        NVS_CONFIG_STRATUM_ENONCE_SUB, NVS_CONFIG_STRATUM_FALLBACK_ENONCE_SUB,
+        NVS_CONFIG_STRATUM_P2_ENONCE_SUB, NVS_CONFIG_STRATUM_P3_ENONCE_SUB,
+        NVS_CONFIG_STRATUM_P4_ENONCE_SUB, NVS_CONFIG_STRATUM_P5_ENONCE_SUB,
+        NVS_CONFIG_STRATUM_P6_ENONCE_SUB, NVS_CONFIG_STRATUM_P7_ENONCE_SUB};
+    inline constexpr const char *const POOL_TLS_KEY[POOL_KEYS_COUNT] = {
+        NVS_CONFIG_STRATUM_TLS, NVS_CONFIG_STRATUM_FALLBACK_TLS,
+        NVS_CONFIG_STRATUM_P2_TLS, NVS_CONFIG_STRATUM_P3_TLS,
+        NVS_CONFIG_STRATUM_P4_TLS, NVS_CONFIG_STRATUM_P5_TLS,
+        NVS_CONFIG_STRATUM_P6_TLS, NVS_CONFIG_STRATUM_P7_TLS};
+    inline constexpr const char *const POOL_PROTO_KEY[POOL_KEYS_COUNT] = {
+        NVS_CONFIG_STRATUM_PROTOCOL, NVS_CONFIG_FB_STRATUM_PROTOCOL,
+        NVS_CONFIG_P2_STRATUM_PROTOCOL, NVS_CONFIG_P3_STRATUM_PROTOCOL,
+        NVS_CONFIG_P4_STRATUM_PROTOCOL, NVS_CONFIG_P5_STRATUM_PROTOCOL,
+        NVS_CONFIG_P6_STRATUM_PROTOCOL, NVS_CONFIG_P7_STRATUM_PROTOCOL};
+    inline constexpr const char *const POOL_AUTH_PK_KEY[POOL_KEYS_COUNT] = {
+        NVS_CONFIG_SV2_AUTHORITY_PUBKEY, NVS_CONFIG_FB_SV2_AUTHORITY_PUBKEY,
+        NVS_CONFIG_P2_SV2_AUTHORITY_PUBKEY, NVS_CONFIG_P3_SV2_AUTHORITY_PUBKEY,
+        NVS_CONFIG_P4_SV2_AUTHORITY_PUBKEY, NVS_CONFIG_P5_SV2_AUTHORITY_PUBKEY,
+        NVS_CONFIG_P6_SV2_AUTHORITY_PUBKEY, NVS_CONFIG_P7_SV2_AUTHORITY_PUBKEY};
+    inline constexpr const char *const POOL_CHTYPE_KEY[POOL_KEYS_COUNT] = {
+        NVS_CONFIG_SV2_CHANNEL_TYPE, NVS_CONFIG_FB_SV2_CHANNEL_TYPE,
+        NVS_CONFIG_P2_SV2_CHANNEL_TYPE, NVS_CONFIG_P3_SV2_CHANNEL_TYPE,
+        NVS_CONFIG_P4_SV2_CHANNEL_TYPE, NVS_CONFIG_P5_SV2_CHANNEL_TYPE,
+        NVS_CONFIG_P6_SV2_CHANNEL_TYPE, NVS_CONFIG_P7_SV2_CHANNEL_TYPE};
+    inline constexpr const char *const POOL_REQAUTH_KEY[POOL_KEYS_COUNT] = {
+        NVS_CONFIG_SV2_REQUIRE_AUTH, NVS_CONFIG_FB_SV2_REQUIRE_AUTH,
+        NVS_CONFIG_P2_SV2_REQUIRE_AUTH, NVS_CONFIG_P3_SV2_REQUIRE_AUTH,
+        NVS_CONFIG_P4_SV2_REQUIRE_AUTH, NVS_CONFIG_P5_SV2_REQUIRE_AUTH,
+        NVS_CONFIG_P6_SV2_REQUIRE_AUTH, NVS_CONFIG_P7_SV2_REQUIRE_AUTH};
+    inline constexpr const char *const POOL_CB_MODE_KEY[POOL_KEYS_COUNT] = {
+        NVS_CONFIG_COINBASE_VERIFY_MODE, NVS_CONFIG_FB_COINBASE_VERIFY_MODE,
+        NVS_CONFIG_P2_COINBASE_VERIFY_MODE, NVS_CONFIG_P3_COINBASE_VERIFY_MODE,
+        NVS_CONFIG_P4_COINBASE_VERIFY_MODE, NVS_CONFIG_P5_COINBASE_VERIFY_MODE,
+        NVS_CONFIG_P6_COINBASE_VERIFY_MODE, NVS_CONFIG_P7_COINBASE_VERIFY_MODE};
+    inline constexpr const char *const POOL_CB_FEE_KEY[POOL_KEYS_COUNT] = {
+        NVS_CONFIG_COINBASE_MAX_FEE, NVS_CONFIG_FB_COINBASE_MAX_FEE,
+        NVS_CONFIG_P2_COINBASE_MAX_FEE, NVS_CONFIG_P3_COINBASE_MAX_FEE,
+        NVS_CONFIG_P4_COINBASE_MAX_FEE, NVS_CONFIG_P5_COINBASE_MAX_FEE,
+        NVS_CONFIG_P6_COINBASE_MAX_FEE, NVS_CONFIG_P7_COINBASE_MAX_FEE};
+    inline constexpr const char *const POOL_CB_FORCE_KEY[POOL_KEYS_COUNT] = {
+        NVS_CONFIG_COINBASE_VERIFY_FORCE, NVS_CONFIG_FB_COINBASE_VERIFY_FORCE,
+        NVS_CONFIG_P2_COINBASE_VERIFY_FORCE, NVS_CONFIG_P3_COINBASE_VERIFY_FORCE,
+        NVS_CONFIG_P4_COINBASE_VERIFY_FORCE, NVS_CONFIG_P5_COINBASE_VERIFY_FORCE,
+        NVS_CONFIG_P6_COINBASE_VERIFY_FORCE, NVS_CONFIG_P7_COINBASE_VERIFY_FORCE};
+    inline constexpr const char *const POOL_WEIGHT_KEY[POOL_KEYS_COUNT] = {
+        NVS_CONFIG_POOL_WEIGHT0, NVS_CONFIG_POOL_WEIGHT1,
+        NVS_CONFIG_POOL_WEIGHT2, NVS_CONFIG_POOL_WEIGHT3,
+        NVS_CONFIG_POOL_WEIGHT4, NVS_CONFIG_POOL_WEIGHT5,
+        NVS_CONFIG_POOL_WEIGHT6, NVS_CONFIG_POOL_WEIGHT7};
+
     inline char* getStratumURLAt(int pool) {
-        switch (pool) {
-            case 1:  return getStratumFallbackURL();
-            case 2:  return getStratumP2URL();
-            case 3:  return getStratumP3URL();
-            default: return getStratumURL();
-        }
+        int i = normPool(pool);
+        const char *def = i == 0 ? CONFIG_STRATUM_URL : i == 1 ? CONFIG_STRATUM_FALLBACK_URL : "";
+        return cfgGetStrAlloc(POOL_URL_KEY[i], def);
     }
+    inline void setStratumURLAt(int pool, const char* value) { cfgSetStr(POOL_URL_KEY[normPool(pool)], value); }
+
     inline char* getStratumUserAt(int pool) {
-        switch (pool) {
-            case 1:  return getStratumFallbackUser();
-            case 2:  return getStratumP2User();
-            case 3:  return getStratumP3User();
-            default: return getStratumUser();
-        }
+        int i = normPool(pool);
+        const char *def = i == 0 ? CONFIG_STRATUM_USER : i == 1 ? CONFIG_STRATUM_FALLBACK_USER : "";
+        return cfgGetStrAlloc(POOL_USER_KEY[i], def);
     }
+    inline void setStratumUserAt(int pool, const char* value) { cfgSetStr(POOL_USER_KEY[normPool(pool)], value); }
+
     inline char* getStratumPassAt(int pool) {
-        switch (pool) {
-            case 1:  return getStratumFallbackPass();
-            case 2:  return getStratumP2Pass();
-            case 3:  return getStratumP3Pass();
-            default: return getStratumPass();
-        }
+        int i = normPool(pool);
+        const char *def = i == 0 ? CONFIG_STRATUM_PW : i == 1 ? CONFIG_STRATUM_FALLBACK_PW : "";
+        return cfgGetStrAlloc(POOL_PASS_KEY[i], def);
     }
+    inline void setStratumPassAt(int pool, const char* value) { cfgSetStr(POOL_PASS_KEY[normPool(pool)], value); }
+
     inline uint16_t getStratumPortAt(int pool) {
-        switch (pool) {
-            case 1:  return getStratumFallbackPortNumber();
-            case 2:  return cfgGetU16(NVS_CONFIG_STRATUM_P2_PORT, 0);
-            case 3:  return cfgGetU16(NVS_CONFIG_STRATUM_P3_PORT, 0);
-            default: return getStratumPortNumber();
-        }
+        int i = normPool(pool);
+        uint16_t def = i == 0 ? CONFIG_STRATUM_PORT : i == 1 ? CONFIG_STRATUM_FALLBACK_PORT : 0;
+        return cfgGetU16(POOL_PORT_KEY[i], def);
     }
+    inline void setStratumPortAt(int pool, uint16_t value) { cfgSetU16(POOL_PORT_KEY[normPool(pool)], value); }
+
     inline bool isStratumEnonceSubscribeAt(int pool) {
-        switch (pool) {
-            case 1:  return isStratumFallbackEnonceSubscribe();
-            case 2:  return cfgGetU16(NVS_CONFIG_STRATUM_P2_ENONCE_SUB, 0) != 0;
-            case 3:  return cfgGetU16(NVS_CONFIG_STRATUM_P3_ENONCE_SUB, 0) != 0;
-            default: return isStratumEnonceSubscribe();
-        }
-    }
-    inline bool isStratumTLSAt(int pool) {
-        switch (pool) {
-            case 1:  return isStratumFallbackTLS();
-            case 2:  return cfgGetU16(NVS_CONFIG_STRATUM_P2_TLS, 0) != 0;
-            case 3:  return cfgGetU16(NVS_CONFIG_STRATUM_P3_TLS, 0) != 0;
-            default: return isStratumTLS();
-        }
-    }
-    inline uint16_t getStratumProtocolAt(int pool) {
-        switch (pool) {
-            case 1:  return getFallbackStratumProtocol();
-            case 2:  return cfgGetU16(NVS_CONFIG_P2_STRATUM_PROTOCOL, 0);
-            case 3:  return cfgGetU16(NVS_CONFIG_P3_STRATUM_PROTOCOL, 0);
-            default: return getStratumProtocol();
-        }
-    }
-    inline void setStratumURLAt(int pool, const char* value) {
-        switch (pool) {
-            case 1:  setStratumFallbackURL(value); break;
-            case 2:  cfgSetStr(NVS_CONFIG_STRATUM_P2_URL, value); break;
-            case 3:  cfgSetStr(NVS_CONFIG_STRATUM_P3_URL, value); break;
-            default: setStratumURL(value); break;
-        }
-    }
-    inline void setStratumUserAt(int pool, const char* value) {
-        switch (pool) {
-            case 1:  setStratumFallbackUser(value); break;
-            case 2:  cfgSetStr(NVS_CONFIG_STRATUM_P2_USER, value); break;
-            case 3:  cfgSetStr(NVS_CONFIG_STRATUM_P3_USER, value); break;
-            default: setStratumUser(value); break;
-        }
-    }
-    inline void setStratumPassAt(int pool, const char* value) {
-        switch (pool) {
-            case 1:  setStratumFallbackPass(value); break;
-            case 2:  cfgSetStr(NVS_CONFIG_STRATUM_P2_PASS, value); break;
-            case 3:  cfgSetStr(NVS_CONFIG_STRATUM_P3_PASS, value); break;
-            default: setStratumPass(value); break;
-        }
-    }
-    inline void setStratumPortAt(int pool, uint16_t value) {
-        switch (pool) {
-            case 1:  setStratumFallbackPortNumber(value); break;
-            case 2:  cfgSetU16(NVS_CONFIG_STRATUM_P2_PORT, value); break;
-            case 3:  cfgSetU16(NVS_CONFIG_STRATUM_P3_PORT, value); break;
-            default: setStratumPortNumber(value); break;
-        }
+        int i = normPool(pool);
+        uint16_t def = i == 0 ? CONFIG_STRATUM_ENONCE_SUBSCRIBE_VALUE
+                     : i == 1 ? CONFIG_STRATUM_FALLBACK_ENONCE_SUBSCRIBE_VALUE : 0;
+        return cfgGetU16(POOL_ENONCE_KEY[i], def) != 0;
     }
     inline void setStratumEnonceSubscribeAt(int pool, bool value) {
-        switch (pool) {
-            case 1:  setStratumFallbackEnonceSubscribe(value); break;
-            case 2:  cfgSetU16(NVS_CONFIG_STRATUM_P2_ENONCE_SUB, value ? 1 : 0); break;
-            case 3:  cfgSetU16(NVS_CONFIG_STRATUM_P3_ENONCE_SUB, value ? 1 : 0); break;
-            default: setStratumEnonceSubscribe(value); break;
-        }
+        cfgSetU16(POOL_ENONCE_KEY[normPool(pool)], value ? 1 : 0);
     }
-    inline void setStratumTLSAt(int pool, bool value) {
-        switch (pool) {
-            case 1:  setStratumFallbackTLS(value); break;
-            case 2:  cfgSetU16(NVS_CONFIG_STRATUM_P2_TLS, value ? 1 : 0); break;
-            case 3:  cfgSetU16(NVS_CONFIG_STRATUM_P3_TLS, value ? 1 : 0); break;
-            default: setStratumTLS(value); break;
-        }
+
+    inline bool isStratumTLSAt(int pool) {
+        int i = normPool(pool);
+        uint16_t def = i == 0 ? CONFIG_STRATUM_TLS_VALUE : i == 1 ? CONFIG_STRATUM_FALLBACK_TLS_VALUE : 0;
+        return cfgGetU16(POOL_TLS_KEY[i], def) != 0;
     }
-    inline void setStratumProtocolAt(int pool, uint16_t value) {
-        switch (pool) {
-            case 1:  setFallbackStratumProtocol(value); break;
-            case 2:  cfgSetU16(NVS_CONFIG_P2_STRATUM_PROTOCOL, value); break;
-            case 3:  cfgSetU16(NVS_CONFIG_P3_STRATUM_PROTOCOL, value); break;
-            default: setStratumProtocol(value); break;
-        }
-    }
+    inline void setStratumTLSAt(int pool, bool value) { cfgSetU16(POOL_TLS_KEY[normPool(pool)], value ? 1 : 0); }
+
+    inline uint16_t getStratumProtocolAt(int pool) { return cfgGetU16(POOL_PROTO_KEY[normPool(pool)], 0); }
+    inline void setStratumProtocolAt(int pool, uint16_t value) { cfgSetU16(POOL_PROTO_KEY[normPool(pool)], value); }
 
     // ---- Indexed Stratum V2 accessors ----
     inline char* getSV2AuthorityPubkeyAt(int pool) {
-        switch (pool) {
-            case 1:  return getFallbackSV2AuthorityPubkey();
-            case 2:  return cfgGetStrAlloc(NVS_CONFIG_P2_SV2_AUTHORITY_PUBKEY, "");
-            case 3:  return cfgGetStrAlloc(NVS_CONFIG_P3_SV2_AUTHORITY_PUBKEY, "");
-            default: return getSV2AuthorityPubkey();
-        }
+        return cfgGetStrAlloc(POOL_AUTH_PK_KEY[normPool(pool)], "");
     }
     inline void setSV2AuthorityPubkeyAt(int pool, const char* value) {
-        switch (pool) {
-            case 1:  setFallbackSV2AuthorityPubkey(value); break;
-            case 2:  cfgSetStr(NVS_CONFIG_P2_SV2_AUTHORITY_PUBKEY, value); break;
-            case 3:  cfgSetStr(NVS_CONFIG_P3_SV2_AUTHORITY_PUBKEY, value); break;
-            default: setSV2AuthorityPubkey(value); break;
-        }
+        cfgSetStr(POOL_AUTH_PK_KEY[normPool(pool)], value);
     }
-    inline uint16_t getSV2ChannelTypeAt(int pool) {
-        switch (pool) {
-            case 1:  return getFallbackSV2ChannelType();
-            case 2:  return cfgGetU16(NVS_CONFIG_P2_SV2_CHANNEL_TYPE, 0);
-            case 3:  return cfgGetU16(NVS_CONFIG_P3_SV2_CHANNEL_TYPE, 0);
-            default: return getSV2ChannelType();
-        }
-    }
-    inline void setSV2ChannelTypeAt(int pool, uint16_t value) {
-        switch (pool) {
-            case 1:  setFallbackSV2ChannelType(value); break;
-            case 2:  cfgSetU16(NVS_CONFIG_P2_SV2_CHANNEL_TYPE, value); break;
-            case 3:  cfgSetU16(NVS_CONFIG_P3_SV2_CHANNEL_TYPE, value); break;
-            default: setSV2ChannelType(value); break;
-        }
-    }
-    inline bool isSV2RequireAuthAt(int pool) {
-        switch (pool) {
-            case 1:  return isFallbackSV2RequireAuth();
-            case 2:  return cfgGetU16(NVS_CONFIG_P2_SV2_REQUIRE_AUTH, 0) != 0;
-            case 3:  return cfgGetU16(NVS_CONFIG_P3_SV2_REQUIRE_AUTH, 0) != 0;
-            default: return isSV2RequireAuth();
-        }
-    }
+    inline uint16_t getSV2ChannelTypeAt(int pool) { return cfgGetU16(POOL_CHTYPE_KEY[normPool(pool)], 0); }
+    inline void setSV2ChannelTypeAt(int pool, uint16_t value) { cfgSetU16(POOL_CHTYPE_KEY[normPool(pool)], value); }
+    inline bool isSV2RequireAuthAt(int pool) { return cfgGetU16(POOL_REQAUTH_KEY[normPool(pool)], 0) != 0; }
     inline void setSV2RequireAuthAt(int pool, bool value) {
-        switch (pool) {
-            case 1:  setFallbackSV2RequireAuth(value); break;
-            case 2:  cfgSetU16(NVS_CONFIG_P2_SV2_REQUIRE_AUTH, value ? 1 : 0); break;
-            case 3:  cfgSetU16(NVS_CONFIG_P3_SV2_REQUIRE_AUTH, value ? 1 : 0); break;
-            default: setSV2RequireAuth(value); break;
-        }
+        cfgSetU16(POOL_REQAUTH_KEY[normPool(pool)], value ? 1 : 0);
     }
 
-    // ---- Quad-pool weights (relative share, 0 = pool idle) ----
+    // ---- Multi-pool weights (relative share, 0 = pool idle) ----
     inline uint16_t getPoolWeight(int pool) {
-        switch (pool) {
-            case 0:  return cfgGetU16(NVS_CONFIG_POOL_WEIGHT0, 25);
-            case 1:  return cfgGetU16(NVS_CONFIG_POOL_WEIGHT1, 25);
-            case 2:  return cfgGetU16(NVS_CONFIG_POOL_WEIGHT2, 25);
-            case 3:  return cfgGetU16(NVS_CONFIG_POOL_WEIGHT3, 25);
-            default: return 25;
-        }
+        if (pool < 0 || pool >= POOL_KEYS_COUNT) return 25;
+        return cfgGetU16(POOL_WEIGHT_KEY[pool], 25);
     }
     inline void setPoolWeight(int pool, uint16_t value) {
-        switch (pool) {
-            case 0:  cfgSetU16(NVS_CONFIG_POOL_WEIGHT0, value); break;
-            case 1:  cfgSetU16(NVS_CONFIG_POOL_WEIGHT1, value); break;
-            case 2:  cfgSetU16(NVS_CONFIG_POOL_WEIGHT2, value); break;
-            case 3:  cfgSetU16(NVS_CONFIG_POOL_WEIGHT3, value); break;
-            default: break;
-        }
+        if (pool >= 0 && pool < POOL_KEYS_COUNT) cfgSetU16(POOL_WEIGHT_KEY[pool], value);
     }
 
     // 0 = disabled, 1 = Basic (address present), 2 = Extended (address present + fee <= maxFee)
-    inline void setCoinbaseVerifyMode(int pool, uint16_t v) {
-        switch (pool) {
-            case 1:  cfgSetU16(NVS_CONFIG_FB_COINBASE_VERIFY_MODE, v); break;
-            case 2:  cfgSetU16(NVS_CONFIG_P2_COINBASE_VERIFY_MODE, v); break;
-            case 3:  cfgSetU16(NVS_CONFIG_P3_COINBASE_VERIFY_MODE, v); break;
-            default: cfgSetU16(NVS_CONFIG_COINBASE_VERIFY_MODE, v); break;
-        }
-    }
-    inline uint16_t getCoinbaseVerifyMode(int pool = 0) {
-        switch (pool) {
-            case 1:  return cfgGetU16(NVS_CONFIG_FB_COINBASE_VERIFY_MODE, 0);
-            case 2:  return cfgGetU16(NVS_CONFIG_P2_COINBASE_VERIFY_MODE, 0);
-            case 3:  return cfgGetU16(NVS_CONFIG_P3_COINBASE_VERIFY_MODE, 0);
-            default: return cfgGetU16(NVS_CONFIG_COINBASE_VERIFY_MODE, 0);
-        }
-    }
-    inline void setCoinbaseMaxFee(int pool, uint16_t v) {
-        switch (pool) {
-            case 1:  cfgSetU16(NVS_CONFIG_FB_COINBASE_MAX_FEE, v); break;
-            case 2:  cfgSetU16(NVS_CONFIG_P2_COINBASE_MAX_FEE, v); break;
-            case 3:  cfgSetU16(NVS_CONFIG_P3_COINBASE_MAX_FEE, v); break;
-            default: cfgSetU16(NVS_CONFIG_COINBASE_MAX_FEE, v); break;
-        }
-    }
+    inline void setCoinbaseVerifyMode(int pool, uint16_t v) { cfgSetU16(POOL_CB_MODE_KEY[normPool(pool)], v); }
+    inline uint16_t getCoinbaseVerifyMode(int pool = 0) { return cfgGetU16(POOL_CB_MODE_KEY[normPool(pool)], 0); }
+    inline void setCoinbaseMaxFee(int pool, uint16_t v) { cfgSetU16(POOL_CB_FEE_KEY[normPool(pool)], v); }
     // stored as tenths of percent: 5 = 0.5%, 30 = 3.0%
-    inline uint16_t getCoinbaseMaxFee(int pool = 0) {
-        switch (pool) {
-            case 1:  return cfgGetU16(NVS_CONFIG_FB_COINBASE_MAX_FEE, 30);
-            case 2:  return cfgGetU16(NVS_CONFIG_P2_COINBASE_MAX_FEE, 30);
-            case 3:  return cfgGetU16(NVS_CONFIG_P3_COINBASE_MAX_FEE, 30);
-            default: return cfgGetU16(NVS_CONFIG_COINBASE_MAX_FEE, 30);
-        }
-    }
+    inline uint16_t getCoinbaseMaxFee(int pool = 0) { return cfgGetU16(POOL_CB_FEE_KEY[normPool(pool)], 30); }
     inline void setCoinbaseVerifyForce(int pool, bool v) {
-        switch (pool) {
-            case 1:  cfgSetU16(NVS_CONFIG_FB_COINBASE_VERIFY_FORCE, v ? 1 : 0); break;
-            case 2:  cfgSetU16(NVS_CONFIG_P2_COINBASE_VERIFY_FORCE, v ? 1 : 0); break;
-            case 3:  cfgSetU16(NVS_CONFIG_P3_COINBASE_VERIFY_FORCE, v ? 1 : 0); break;
-            default: cfgSetU16(NVS_CONFIG_COINBASE_VERIFY_FORCE, v ? 1 : 0); break;
-        }
+        cfgSetU16(POOL_CB_FORCE_KEY[normPool(pool)], v ? 1 : 0);
     }
     inline bool getCoinbaseVerifyForce(int pool = 0) {
-        switch (pool) {
-            case 1:  return cfgGetU16(NVS_CONFIG_FB_COINBASE_VERIFY_FORCE, 0) != 0;
-            case 2:  return cfgGetU16(NVS_CONFIG_P2_COINBASE_VERIFY_FORCE, 0) != 0;
-            case 3:  return cfgGetU16(NVS_CONFIG_P3_COINBASE_VERIFY_FORCE, 0) != 0;
-            default: return cfgGetU16(NVS_CONFIG_COINBASE_VERIFY_FORCE, 0) != 0;
-        }
+        return cfgGetU16(POOL_CB_FORCE_KEY[normPool(pool)], 0) != 0;
     }
 
     void migrate_config();
