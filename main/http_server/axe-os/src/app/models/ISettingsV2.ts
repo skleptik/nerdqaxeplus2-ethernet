@@ -63,6 +63,9 @@ export interface ISettingsV2 {
     stratumKeep: number;
     jobInterval: number;
     stratumDifficulty: number;
+    sessionSeedEnabled?: boolean;
+    sessionSeed?: number;
+    sessionSeedPerJob?: boolean;
     pools: ISettingsV2Pool[];
 
     // Fan / thermal

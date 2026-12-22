@@ -188,7 +188,13 @@
     "POOL_BALANCE": "矿池权重",
     "POOL_BALANCE_HINT": "在主矿池和次矿池之间分配任务，例如 70/30。",
     "STRATUM": "Stratum 设置",
-    "SWAP_POOLS": "交换矿池"
+    "SWAP_POOLS": "交换矿池",
+    "SESSION_SEED": "Randomize extranonce2 start (session seed)",
+    "SESSION_SEED_HINT": "Starts the extranonce2 counter at a random point on each boot. Does not change hashrate; avoids repeating the same work after a restart.",
+    "SESSION_SEED_VALUE": "Session seed",
+    "SESSION_SEED_VALUE_HINT": "0 = automatic random value on each boot. A fixed non-zero value keeps sessions reproducible.",
+    "SESSION_SEED_PER_JOB": "Refresh seed on every new pool job",
+    "SESSION_SEED_PER_JOB_HINT": "Picks a fresh salt and a fresh chaotic extranonce2 stream whenever the pool sends a new job template. Values stay unique inside one job. Requires a reboot."
   },
   "SYSTEM": {
     "TITLE": "系统信息",

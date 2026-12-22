@@ -39,6 +39,9 @@ void create_job_sv2_standard(int pool, uint32_t job_id, uint32_t version,
     ESP_LOGI(TAG, "(P%d) SV2 standard job %lu ready, diff=%lu",
              pool + 1, (unsigned long)job_id, (unsigned long)difficulty);
 
+    // New template (merkle_root/prev_hash/ntime): safe point for a fresh salt
+    // and a fresh chaotic stream.
+    requestSessionSeedRefresh();
     trigger_job_creation();
 }
 
@@ -69,6 +72,9 @@ void create_job_sv2_extended(int pool, const sv2_ext_job_t *job,
     ESP_LOGI(TAG, "(P%d) SV2 extended job %lu ready, diff=%lu",
              pool + 1, (unsigned long)job->job_id, (unsigned long)difficulty);
 
+    // New template (coinbase/merkle/prev_hash/ntime): safe point for a fresh
+    // salt and a fresh chaotic stream.
+    requestSessionSeedRefresh();
     trigger_job_creation();
 }
 

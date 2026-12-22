@@ -989,6 +989,25 @@
                             <small>Mining job switching time in milliseconds.</small>
                         </div>
                     </div>
+                    <div class="form-row" style="align-items: flex-start;">
+                        <div class="form-control-wrapper">
+                            <nb-checkbox formControlName="sessionSeedEnabled">{{ 'SETTINGS.SESSION_SEED' | translate }}</nb-checkbox>
+                            <small class="text-hint">{{ 'SETTINGS.SESSION_SEED_HINT' | translate }}</small>
+                        </div>
+                    </div>
+                    <div class="form-row" style="align-items: flex-start;">
+                        <div class="form-control-wrapper">
+                            <nb-checkbox formControlName="sessionSeedPerJob">{{ 'SETTINGS.SESSION_SEED_PER_JOB' | translate }}</nb-checkbox>
+                            <small class="text-hint">{{ 'SETTINGS.SESSION_SEED_PER_JOB_HINT' | translate }}</small>
+                        </div>
+                    </div>
+                    <div class="form-row" *ngIf="form.controls['sessionSeedEnabled'].value && !form.controls['sessionSeedPerJob'].value">
+                        <label for="sessionSeed" class="form-label">{{ 'SETTINGS.SESSION_SEED_VALUE' | translate }}:</label>
+                        <div class="form-control-wrapper">
+                            <input nbInput id="sessionSeed" type="number" formControlName="sessionSeed" min="0" max="4294967295" step="1" />
+                            <small class="text-hint">{{ 'SETTINGS.SESSION_SEED_VALUE_HINT' | translate }}</small>
+                        </div>
+                    </div>
                     <div class="form-row" *ngIf="defaultVrFrequency !== undefined">
                         <label for="vrFrequency" class="form-label">VR-Frequency:</label>
                         <div class="form-control-wrapper">

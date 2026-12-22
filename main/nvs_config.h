@@ -158,6 +158,11 @@
 
 #define NVS_CONFIG_POOL_MODE_BALANCE "pool_balance"
 #define NVS_CONFIG_POOL_MODE "pool_mode"
+// Optional per-session extranonce2 start seed (0 = auto / esp_random()).
+#define NVS_CONFIG_SESSION_SEED_EN "sess_seed_en"
+#define NVS_CONFIG_SESSION_SEED    "sess_seed"
+// Refresh the seed whenever the pool sends a new job template (implies seeding).
+#define NVS_CONFIG_SESSION_SEED_JOB "sess_seed_job"
 // Per-pool weights for multi-pool mode (relative, normalized at runtime)
 #define NVS_CONFIG_POOL_WEIGHT0 "pool_w0"
 #define NVS_CONFIG_POOL_WEIGHT1 "pool_w1"
@@ -472,6 +477,19 @@ namespace Config {
 
     inline void setOTPEnabled(bool value) { cfgSetU16(NVS_CONFIG_OTP_ENABLED, value ? 1 : 0); }
     inline bool isOTPEnabled() { return cfgGetU16(NVS_CONFIG_OTP_ENABLED, 0) != 0; }
+
+    // Session seed: randomize the extranonce_2 start (or the whole stream in
+    // per-job mode). A non-zero explicitly configured value keeps the boot
+    // session reproducible; 0 = esp_random().
+    inline bool isSessionSeedEnabled() { return cfgGetBool(NVS_CONFIG_SESSION_SEED_EN, false); }
+    inline void setSessionSeedEnabled(bool value) { cfgSetBool(NVS_CONFIG_SESSION_SEED_EN, value); }
+    inline uint32_t getSessionSeed() { return (uint32_t) cfgGetU64(NVS_CONFIG_SESSION_SEED, 0); }
+    inline void setSessionSeed(uint32_t value) { cfgSetU64(NVS_CONFIG_SESSION_SEED, value); }
+
+    // Per-job mode: fresh salt + deterministic chaotic stream on every new pool
+    // job template. Implies isSessionSeedEnabled().
+    inline bool isSessionSeedPerJobEnabled() { return cfgGetBool(NVS_CONFIG_SESSION_SEED_JOB, false); }
+    inline void setSessionSeedPerJobEnabled(bool value) { cfgSetBool(NVS_CONFIG_SESSION_SEED_JOB, value); }
 
     // ---- Per-pool NVS keys (0 = primary, 1 = fallback, 2..7 = extra pools) ----
     // MAX_POOLS is 8 on the firmware side. Invalid indexes fall back to the

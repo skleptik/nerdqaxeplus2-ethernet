@@ -46,6 +46,9 @@ esp_err_t GET_V2_settings(httpd_req_t *req)
     doc["version"]     = esp_app_get_description()->version;
     doc["otp"]         = Config::isOTPEnabled();
     doc["apActive"]    = NETWORK.isApActive();
+    doc["sessionSeedEnabled"] = Config::isSessionSeedEnabled();
+    doc["sessionSeed"]        = Config::getSessionSeed();
+    doc["sessionSeedPerJob"]  = Config::isSessionSeedPerJobEnabled();
 
     // --- can ---
     {
@@ -224,6 +227,16 @@ esp_err_t PATCH_V2_settings(httpd_req_t *req)
     }
     if (doc["vrFrequency"].is<uint32_t>()) {
         Config::setVrFrequency(doc["vrFrequency"].as<uint32_t>());
+    }
+    // takes effect on the next boot (cached once in create_jobs_task)
+    if (doc["sessionSeedEnabled"].is<bool>()) {
+        Config::setSessionSeedEnabled(doc["sessionSeedEnabled"].as<bool>());
+    }
+    if (doc["sessionSeed"].is<uint32_t>()) {
+        Config::setSessionSeed(doc["sessionSeed"].as<uint32_t>());
+    }
+    if (doc["sessionSeedPerJob"].is<bool>()) {
+        Config::setSessionSeedPerJobEnabled(doc["sessionSeedPerJob"].as<bool>());
     }
 
     // --- display ---

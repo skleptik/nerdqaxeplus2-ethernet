@@ -190,7 +190,13 @@
     "POOL_BALANCE": "Rozłożenie pracy",
     "POOL_BALANCE_HINT": "Rozkłada pracę pomiędzy główny i pomocniczy pool, np. 70/30.",
     "STRATUM": "Ustawienia Stratum",
-    "SWAP_POOLS": "Zamień poole"
+    "SWAP_POOLS": "Zamień poole",
+    "SESSION_SEED": "Randomize extranonce2 start (session seed)",
+    "SESSION_SEED_HINT": "Starts the extranonce2 counter at a random point on each boot. Does not change hashrate; avoids repeating the same work after a restart.",
+    "SESSION_SEED_VALUE": "Session seed",
+    "SESSION_SEED_VALUE_HINT": "0 = automatic random value on each boot. A fixed non-zero value keeps sessions reproducible.",
+    "SESSION_SEED_PER_JOB": "Refresh seed on every new pool job",
+    "SESSION_SEED_PER_JOB_HINT": "Picks a fresh salt and a fresh chaotic extranonce2 stream whenever the pool sends a new job template. Values stay unique inside one job. Requires a reboot."
   },
   "SYSTEM": {
     "TITLE": "Informacje o systemie",

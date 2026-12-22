@@ -40,6 +40,14 @@ void create_jobs_task(void *pvParameters);
 // Trigger immediate job creation
 void trigger_job_creation();
 
+// Effective extranonce_2 session salt (0 when session seeding is disabled).
+uint32_t getSessionSeedValue();
+
+// Called when a new pool job template arrives. Schedules a fresh salt and a
+// fresh deterministic fmix64 stream for the next job tick; only active when
+// per-job seeding is enabled. Values stay unique inside a template.
+void requestSessionSeedRefresh();
+
 // V1-specific free functions (called from StratumManager::dispatch)
 void create_job_mining_notify(int pool, mining_notify *notify, bool abandonWork);
 void create_job_set_enonce(int pool, char *enonce, int enonce2_len);

@@ -19,6 +19,7 @@
 #include "http_utils.h"
 
 #include "ping_task.h"
+#include "create_jobs_task.h"
 
 static const char *TAG = "http_system";
 
@@ -317,6 +318,9 @@ esp_err_t GET_system_info(httpd_req_t *req)
     doc["recentpingloss"]     = get_recent_ping_loss();
     doc["shutdown"]           = POWER_MANAGEMENT_MODULE.isShutdown();
     doc["duplicateHWNonces"]  = getDuplicateHWNonces();
+    doc["sessionSeedEnabled"] = Config::isSessionSeedEnabled();
+    doc["sessionSeed"]        = getSessionSeedValue();
+    doc["sessionSeedPerJob"]  = Config::isSessionSeedPerJobEnabled();
 
     JsonObject stratum_obj = doc["stratum"].to<JsonObject>();
 
